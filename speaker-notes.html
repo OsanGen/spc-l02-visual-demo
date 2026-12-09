@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Speaker notes · What leaves the factory?</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css?v=3">
+  <script type="module" src="./speaker-notes.js?v=3"></script>
+</head>
+<body class="speaker-notes-page">
+  <main class="speaker-reader">
+    <header class="speaker-header">
+      <div class="speaker-header-inner">
+        <div>
+          <p id="speaker-position" class="speaker-position" hidden></p>
+          <h1 id="speaker-title">Speaker notes</h1>
+          <p id="speaker-context" class="speaker-context" hidden></p>
+        </div>
+        <div id="speaker-size-controls" class="speaker-size-controls" role="group" aria-label="Script text size" hidden>
+          <button type="button" id="smaller-text">Smaller text</button>
+          <button type="button" id="larger-text">Larger text</button>
+        </div>
+        <p id="speaker-status" class="speaker-status" role="status">Open Speaker notes from the demo to connect this tab.</p>
+      </div>
+    </header>
+    <div id="speaker-scroll" class="speaker-scroll" role="region" aria-label="Speaker script" tabindex="0" hidden>
+      <div id="speaker-script" class="speaker-script"></div>
+    </div>
+    <p id="speaker-announcement" class="sr-only" role="status"></p>
+  </main>
+</body>
+</html>

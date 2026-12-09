@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#ffffff">
   <title>What leaves the factory? · Meridian | Lesson 2</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./styles.css?v=2">
-  <script type="module" src="./app.js?v=2"></script>
+  <link rel="stylesheet" href="./styles.css?v=3">
+  <script type="module" src="./app.js?v=3"></script>
 </head>
 <body>
   <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -37,7 +37,11 @@
     <div class="wrap topbar-inner">
       <div class="identity"><span class="brand-icon" aria-hidden="true"><svg><use href="#i-factory"/></svg></span><b>Meridian</b><span class="course">Industrial AI Governance</span></div>
       <div class="header-tools">
-        <button id="notes" class="notes-button" aria-controls="reading-panel" aria-expanded="false" type="button"><svg class="icon"><use href="#i-notes"/></svg>Presenter notes</button>
+        <div class="notes-launch">
+          <button id="notes" class="notes-button" aria-describedby="notes-open-description" type="button"><svg class="icon" aria-hidden="true"><use href="#i-notes"/></svg>Speaker notes</button>
+          <span id="notes-open-description" class="sr-only">Opens in a separate tab.</span>
+          <p id="notes-open-status" class="notes-open-status" role="status"></p>
+        </div>
         <span class="lesson"><svg class="icon"><use href="#i-terms"/></svg>Lesson 2</span>
       </div>
     </div>

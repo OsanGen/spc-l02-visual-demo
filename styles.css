@@ -44,6 +44,8 @@ p, dd { text-wrap: pretty; }
 .course { margin-left: 8px; padding-left: 21px; border-left: 1px solid #c6cdd3; color: var(--muted); font-size: 16px; }
 .header-tools { gap: 21px; }
 .notes-button { border: 0; color: var(--muted); font-weight: 500; background: transparent; }
+.notes-launch { position: relative; }
+.notes-open-status:not(:empty) { position: absolute; top: 100%; right: 0; z-index: 8; width: min(24rem, 56vw); padding: 12px; border: 1px solid var(--border); border-radius: 9px; background: white; font-size: 16px; line-height: 1.45; }
 .lesson { gap: 8px; border-left: 1px solid var(--border); padding-left: 22px; color: var(--ink); font-size: 16px; font-weight: 600; }
 .lesson .icon { width: 18px; }
 main { flex: 1 1 auto; min-height: 0; overflow-y: auto; scroll-padding-block: 22px; }
@@ -335,4 +337,30 @@ h1 { font-size: clamp(38px, 3.7vw, 58px); letter-spacing: -.046em; line-height: 
   #matrix-board { gap: 8px; }
   .matrix-group { padding-block: 8px; }
   #reading-panel[data-kind="stream"], #reading-panel[data-kind="record"] { right: var(--diagram-right, var(--gutter)); }
+}
+
+.speaker-notes-page { height: 100vh; height: 100dvh; }
+.speaker-notes-page .speaker-reader { display: flex; flex: 1 1 auto; flex-direction: column; overflow: auto; }
+.speaker-notes-page .speaker-header { flex: none; border-block-end: 1px solid var(--border); background: white; }
+.speaker-notes-page .speaker-header-inner {
+  width: min(100%, 68rem);
+  margin-inline: auto;
+  padding: clamp(18px, 3.3vw, 42px) clamp(16px, 4vw, 40px) 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px 24px;
+  align-items: end;
+}
+.speaker-notes-page .speaker-position { color: var(--muted); font-size: 14px; font-weight: 650; letter-spacing: .04em; }
+.speaker-notes-page h1 { font-size: clamp(28px, 4vw, 46px); letter-spacing: -.035em; text-wrap: balance; margin: 6px 0; }
+.speaker-notes-page .speaker-context { font-weight: 600; color: var(--muted); }
+.speaker-notes-page .speaker-status { grid-column: 1 / -1; justify-self: start; padding: 6px 10px; border-radius: 5px; background: var(--blue); line-height: 1.4; font-size: 16px; }
+.speaker-notes-page .speaker-size-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.speaker-notes-page .speaker-scroll { flex: 1 0 8rem; overflow: auto; overflow-anchor: none; padding: 24px clamp(16px, 4vw, 40px) 48px; }
+.speaker-notes-page .speaker-scroll:focus-visible { outline-offset: -5px; }
+.speaker-notes-page .speaker-script { font-size: var(--speech-size, 22px); max-inline-size: 68ch; margin-inline: auto; line-height: 1.6; overflow-wrap: anywhere; }
+.speaker-notes-page .speaker-script p { text-wrap: wrap; }
+.speaker-notes-page .speaker-script p + p { margin-block-start: .95em; }
+@media (max-width: 680px) {
+  .speaker-notes-page .speaker-header-inner { grid-template-columns: minmax(0, 1fr); }
 }

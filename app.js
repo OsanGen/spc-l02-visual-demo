@@ -1,4 +1,7 @@
-import { scenes, beats, assets, cards, categories, matrixGroups, fullRecord, copy } from "./scene-data.js?v=2";
+import {
+  scenes, beats, assets, cards, categories, matrixGroups, fullRecord, copy,
+  notesChannelName, notesSchemaVersion, notesText, notesVersion
+} from "./scene-data.js?v=3";
 
 const $ = id => document.getElementById(id);
 const all = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -395,6 +398,7 @@ function renderState() {
     inspectionCard: state.inspection_card, sceneEpoch: state.scene_epoch, reducedMotion: state.reduced_motion
   });
   paint();
+  scheduleNotesState();
 }
 function cancelClock() {
   if (clockHandle !== null) cancelAnimationFrame(clockHandle);
@@ -442,7 +446,7 @@ const visuals = [
   { section:"Decision record", subtitle:scenes[4].on_screen_copy[4], figure:scenes[4].on_screen_copy[0], symbol:"table", legend:"Record the same decision", detail:scenes[4].on_screen_copy[3] }
 ];
 function placeReadingPanel() {
-  if (!panel || narrow.matches || panel.kind === "notes") return;
+  if (!panel || narrow.matches) return;
   const edge = $("diagram").getBoundingClientRect().right;
   $("reading-panel").style.setProperty("--diagram-right", (innerWidth-edge+12)+"px");
 }
@@ -547,6 +551,7 @@ function chooseRepresentation(value) {
   text("rep-feedback", copy.representationChanged);
   updateChoices();
   startClock();
+  scheduleNotesState();
 }
 function chooseBoundary() {
   if (state.scene !== "S005") return;
@@ -571,6 +576,7 @@ function closePanel(restore = true) {
   opener.setAttribute("aria-expanded","false");
   show("reading-panel",false);
   if (restore) opener.focus();
+  scheduleNotesState();
 }
 function addParagraph(root, title, content, className) {
   root.append(el("h3","",title),el("p",className || "",content));
@@ -599,7 +605,7 @@ function openPanel(kind, opener, key) {
     addParagraph(body,"Exposure question",card.question);
     body.append(el("p","qualification",copy.cardFooter));
     $("inspector").append(box);
-  } else if (kind === "record") {
+  } else {
     text("panel-title","Full camera record");
     const values = { ...fullRecord, data_item:representationLabel(), raw_or_derived:candidate() ? "Derived candidate" : "Raw", boundary_category:categories[state.proposed_boundary].label };
     let list = el("dl");
@@ -615,24 +621,98 @@ function openPanel(kind, opener, key) {
       list.append(item);
     }
     $("diagram").after(box);
-  } else {
-    text("panel-title","Presenter notes");
-    if (state.scene === "S001") addParagraph(body,"Opening",copy.opening);
-    addParagraph(body,scene().title,scene().presenter_script);
-    if (!scene().optional_question.startsWith("not_applicable")) addParagraph(body,"Ask the group",scene().optional_question);
-    addParagraph(body,"Advance cue",scene().advance_cue);
-    if (state.scene === "S005") addParagraph(body,"Slide 16 transition",copy.transition);
-    document.querySelector(".scene-intro").after(box);
   }
   opener.setAttribute("aria-expanded","true");
   $("lesson-main").dataset.inspectionCard = state.inspection_card;
   box.hidden = false;
   box.scrollTop = 0;
   $("close-panel").focus();
+  scheduleNotesState();
 }
+
+function createNotesSession() {
+  try {
+    const presentationSessionId = crypto.randomUUID();
+    const channel = new BroadcastChannel(notesChannelName(presentationSessionId));
+    return { presentationSessionId, channel };
+  } catch {
+    return null;
+  }
+}
+
+const notesSession = createNotesSession();
+let notesTab = null;
+let lastNotesState = null;
+let lastNotesKey = null;
+let notesStateQueued = false;
+
+function sendNotesState(reply = false) {
+  const projection = {
+    sceneId: state.scene,
+    representation: state.representation,
+    proposedBoundary: state.proposed_boundary,
+    panelKind: panel?.kind ?? "none",
+    inspectionCard: state.inspection_card,
+    reviewSettled: state.scene === "S003" && state.phase === "final"
+  };
+  const key = JSON.stringify(projection);
+  const changed = key !== lastNotesKey;
+  if (changed) {
+    lastNotesKey = key;
+    lastNotesState = {
+      type: "STATE",
+      schemaVersion: notesSchemaVersion,
+      notesVersion,
+      presentationSessionId: notesSession.presentationSessionId,
+      sequence: lastNotesState ? lastNotesState.sequence + 1 : 0,
+      ...projection
+    };
+  }
+  if (changed || reply) notesSession.channel.postMessage(lastNotesState);
+}
+
+function scheduleNotesState() {
+  if (!notesSession || notesStateQueued) return;
+  notesStateQueued = true;
+  // Panel switches and category changes can perform several synchronous updates.
+  queueMicrotask(() => {
+    notesStateQueued = false;
+    sendNotesState();
+  });
+}
+
+function openSpeakerNotes() {
+  if (!notesSession) {
+    text("notes-open-status", notesText.unsupported);
+    return;
+  }
+  const sessionId = notesSession.presentationSessionId;
+  if (!notesTab || notesTab.closed) {
+    try {
+      notesTab = window.open("./speaker-notes.html#session=" + sessionId, "spc-l02-speaker-notes-" + sessionId);
+    } catch {
+      notesTab = null;
+    }
+  }
+  text("notes-open-status", notesTab ? "" : notesText.blocked);
+  notesTab?.focus();
+}
+
+if (notesSession) {
+  notesSession.channel.addEventListener("message", ({ data }) => {
+    if (data?.type === "REQUEST_STATE" && data.presentationSessionId === notesSession.presentationSessionId &&
+        Number.isSafeInteger(data.schemaVersion) && typeof data.notesVersion === "string") sendNotesState(true);
+  });
+  window.addEventListener("pagehide", () => {
+    notesSession.channel.postMessage({
+      type: "SOURCE_CLOSING", presentationSessionId: notesSession.presentationSessionId
+    });
+  });
+}
+
 $("previous").addEventListener("click", () => navigate(-1));
 $("next").addEventListener("click", () => navigate(1));
-$("notes").addEventListener("click",() => openPanel("notes",$("notes")));
+$("notes").addEventListener("click", openSpeakerNotes);
 $("full-record").addEventListener("click",() => openPanel("record",$("full-record")));
 $("close-panel").addEventListener("click",() => closePanel());
 $("boundary").addEventListener("change",chooseBoundary);

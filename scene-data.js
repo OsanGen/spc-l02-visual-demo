@@ -26,9 +26,6 @@ export const scenes = [
       "Data stream: information arriving from a source.",
       "Multimodal data: information in more than one form."
     ],
-    "presenter_script": "The slides introduced five streams used for quality inspection and worker awareness. Here they share one production environment. The moving symbols stand for information, not measured traffic. We will examine one camera example closely, while keeping the other four streams available for comparison.",
-    "advance_cue": "Advance after the audience can identify the five stream labels.",
-    "optional_question": "not_applicable: orientation uses the visible learner question without adding a separate response task.",
     "evidence_or_simulation_label": "Fictional teaching scenario. Motion and proposed routes are illustrative.",
     "animation_beats": [
       "B001"
@@ -62,9 +59,6 @@ export const scenes = [
       "Context: details that locate or explain a record.",
       "Inference: a fact someone may deduce from patterns or relationships."
     ],
-    "presenter_script": "The raw record may show people, equipment, movement and layout. A smaller candidate might be an occupancy event. Whether that event is accurate or sufficient for the task is still unknown. Time and location are context attached to a record; they are not an automatic next stage in a pipeline. Those details may reveal activity even when the raw image stays local.",
-    "advance_cue": "Advance once the raw record, proposed event, and attached context are visible.",
-    "optional_question": "What might time and location reveal even when the raw image stays local?",
     "evidence_or_simulation_label": "Fictional teaching scenario. Motion and proposed routes are illustrative.",
     "animation_beats": [
       "B002"
@@ -103,9 +97,6 @@ export const scenes = [
       "Retention: how long information persists.",
       "Deletion: which copies are removed, and how removal is verified."
     ],
-    "presenter_script": "The main input is only part of the review. These dashed branches are possible paths to investigate, not observations of a real service. Logs, support copies and backups can create separate questions about information, location and access. The review scope expands around those questions. The local processing boundary does not move, and the transfer remains stopped.",
-    "advance_cue": "Advance only after the three possible-path labels and the review-scope bracket are readable.",
-    "optional_question": "Which of these paths would you need evidence about before allowing transfer?",
     "evidence_or_simulation_label": "Fictional teaching scenario. Motion and proposed routes are illustrative.",
     "animation_beats": [
       "B003"
@@ -137,9 +128,6 @@ export const scenes = [
       "Data minimization: use the least information and movement that support the stated purpose.",
       "Edge processing: computation near the source of the data."
     ],
-    "presenter_script": "The proposed outbound representation changes from raw footage to a candidate occupancy event. The raw record stays local in this proposal. Task fit, context, and recipient controls still need evidence. The possible secondary paths stay visible as questions. The course prohibits continuous raw worker-facing video sent to a general external service for this scenario.",
-    "advance_cue": "Leave the selected representation visible and advance to the decision record.",
-    "optional_question": "Which information changed, and which questions stayed open?",
     "evidence_or_simulation_label": "Fictional teaching scenario. Motion and proposed routes are illustrative.",
     "animation_beats": [
       "B004"
@@ -174,9 +162,6 @@ export const scenes = [
       "Restricted: additional review, redaction, isolation or role limits before the specified use.",
       "Prohibited: do not permit the specified use or movement for the stated purpose."
     ],
-    "presenter_script": "The objects we inspected now become fields in the decision record. Propose a category and keep the missing evidence visible. A category is not proof that a route operates as intended. We will return to Slide 16 to interpret the comparison. Then your group will apply the same questions to Meridian's five streams and report its decision, risk, safeguard and evidence need.",
-    "advance_cue": "Return to Slide 16 for the comparison, then continue to Slides 17 and 18 for the group activity.",
-    "optional_question": "What evidence would you need before allowing an outbound path?",
     "evidence_or_simulation_label": "Fictional teaching scenario. Motion and proposed routes are illustrative.",
     "animation_beats": [
       "B005"
@@ -378,8 +363,6 @@ export const fullRecord = {
 };
 
 export const copy = {
-  "opening": "You have identified the five streams. Now follow one camera record and see what the boundary decision needs to include.",
-  "transition": "The map has become a decision record, and the missing evidence is still visible. We will return to Slide 16 to interpret the comparison. Then your group will apply these questions to all five streams and report a decision, a risk, a safeguard and an evidence need.",
   "cardFooter": "Candidate only. Task fit, transfer permission and control evidence remain unresolved.",
   "representationChanged": "Representation changed. Reconsider the proposed boundary. No transfer authorized.",
   "referenceItem": "Continuous raw worker-facing video sent to a general external service",
@@ -388,3 +371,141 @@ export const copy = {
   "held": "Transfer held: evidence unresolved.",
   "prohibited": "Do not transfer for this specified use."
 };
+
+// Speaker notes implementation handoff, revision 1.
+export const notesSchemaVersion = 1;
+export const notesVersion = "spc-l02-speaker-notes-v1";
+export const notesChannelName = sessionId => "spc-l02-speaker-notes:" + sessionId;
+export const notesText = {
+  connecting: "Connecting to the current demo...",
+  following: "Following the demo",
+  unconfirmed: "Connection not confirmed. Open Speaker notes from the current demo to reconnect.",
+  direct: "Open Speaker notes from the demo to connect this tab.",
+  unavailable: "Notes unavailable for this demo state. Reopen Speaker notes from the current demo.",
+  unsupported: "This browser could not start synchronized notes. Keep the demo open and use the scripts in the implementation README.",
+  blocked: "Speaker notes did not open. Allow a new tab for this demo and press Speaker notes again."
+};
+
+export const speakerNotesBlocks = {
+  "S001.main": [
+    "The slides introduced five information streams. Now follow one camera record and see what a boundary decision needs to include.",
+    "Meridian is a fictional manufacturer considering quality inspection and worker awareness. The same environment produces camera video, LiDAR spatial measurements, vibration measurements, maintenance notes and defect images. LiDAR uses light to measure positions and distances. Telemetry means equipment measurements or status information. Multimodal means information in more than one form.",
+    "Start with the purpose. What information does the specific task need, and what could collecting more expose? Having a sensor does not justify every use of its data.",
+    "We will inspect one camera example closely, then use the same questions across the other streams. The moving packet illustrates information flow."
+  ],
+  "S002.main": [
+    "Raw data is the original captured information. Here, the camera record may show workers, equipment, movement and layout. Derived data is information produced from other data. The occupancy event is one proposed example.",
+    "Now separate the event from its context. Time and location can make an event useful, and they can also reveal patterns of activity. Removing the image leaves us with a question about what someone could infer from the remaining record.",
+    "These labels describe different aspects of information. Raw and derived describe its relationship to the original capture. Context supplies details that help explain a record, including a derived event.",
+    "Can the proposed event support the worker-awareness task, and what would it still reveal? Both need evidence. We have not demonstrated its accuracy or sufficiency. What would you need to know about the task before deciding whether time and location are necessary?"
+  ],
+  "S003.entry": [
+    "The main route tells us only part of what needs review. We also need to ask which records a system creates during operation, who can access them, and whether other copies exist."
+  ],
+  "S003.settled": [
+    "A log is an operational record. It could contain an event or its context. The word log describes its role; we still need to examine its contents and context. Logs, support copies and backups are possible paths to investigate here. Their existence and locations remain unverified.",
+    "The larger bracket represents the scope of that investigation. The local processing boundary stays fixed, and transfer stays stopped.",
+    "For each applicable path, ask who can access the information, how long it persists, and what deletion covers. Removing a visible record does not establish that every copy was removed. What evidence would let you verify those answers?"
+  ],
+  "S004.candidate": [
+    "The proposed outbound item is an occupancy event. The original camera record stays local in this proposal. We have changed the information proposed for transfer. The destination remains unresolved."
+  ],
+  "S004.raw": [
+    "The proposed outbound item is the raw camera record. It includes the original captured information. We still need to justify the proposed recipient, purpose and path."
+  ],
+  "S004.common": [
+    "Data minimization means using the least information and movement that still support the task. A smaller record can omit information the task needs, so the event remains a candidate until its usefulness is established.",
+    "Edge processing means computing near the data source. Access, retention, deletion and ownership still need their own answers.",
+    "The course prohibits continuous raw worker-facing video sent to a general external service for this stated purpose. That restriction concerns the named transfer. The current proposal still has an unresolved destination.",
+    "Which information changed, and which evidence requirements stayed open?"
+  ],
+  "S005.candidate": [
+    "This record concerns the proposed occupancy event currently selected."
+  ],
+  "S005.raw": [
+    "This record concerns the raw camera information currently selected."
+  ],
+  "S005.common": [
+    "The same questions now become a reviewable decision: what information, for what purpose, through which route, under which controls, with whose ownership and what evidence?",
+    "The full record also asks about outputs, meaning results produced by the system. An event could be both derived data and a system output. Retaining it or recording it in a log creates further questions about its use and persistence.",
+    "A boundary category records our proposal. The evidence fields show what we can support. Ask whether each control addresses the identified exposure, who owns it, and how its operation would be verified."
+  ],
+  "S005.handoff": [
+    "We will return to Slide 16, then apply these questions to Meridian's five streams in the group activity. Your report will state the decision, risk, safeguard and evidence. Your company work continues the use case selected in Lesson 1 and carries this reasoning into its own telemetry matrix."
+  ],
+  "category.unset": [
+    "We have not proposed a category yet. The purpose, route, required controls and evidence gaps should support the category we eventually propose. Transfer remains held."
+  ],
+  "category.edge_only": [
+    "Edge-only applies to this classified item. Any derived information proposed to leave needs its own assessment. Keeping the item local still leaves questions about local access, retention and deletion."
+  ],
+  "category.controlled_cloud": [
+    "Controlled cloud proposes a justified remote path with defined controls. Here, the destination, access, retention, deletion and owner remain unresolved. Choosing the category does not establish those controls, so transfer remains held."
+  ],
+  "category.restricted": [
+    "Restricted means additional review, redaction, isolation or role limits before the specified use. We still need to name the location, recipient and permitted use. Transfer remains held while the evidence is unresolved."
+  ],
+  "category.prohibited": [
+    "This proposal marks the specified use as prohibited. Do not transfer the item for that use. Keep the restriction tied to the purpose and movement being assessed. It does not establish a rule for every possible use of camera data."
+  ],
+  "stream.camera": [
+    "A camera record can reveal people, movement, equipment and layout together. Even a smaller event may reveal work patterns through its timing and location. We need to justify the information the task requires, then assess the proposed outbound item separately from the original footage."
+  ],
+  "stream.lidar": [
+    "LiDAR measures distances and positions using light. Spatial information can reveal occupancy, routes and the geometry of a work area. A smaller zone event or aggregate may support a bounded task, but we still need to examine what its patterns reveal and whether that representation is sufficient."
+  ],
+  "stream.vibration": [
+    "Telemetry means equipment measurements or status information. A vibration waveform can reveal machine condition and operating behavior. A derived health feature may be a useful candidate, but its smaller size does not settle what process information it exposes or whether remote use is justified."
+  ],
+  "stream.notes": [
+    "These notes can combine names, machine identifiers, supplier details and descriptions of failures. Removing an obvious name still leaves the rest of that operational context to assess. Which details are necessary for the purpose, and what further limits are needed before the proposed use?"
+  ],
+  "stream.defect_images": [
+    "Metadata means information describing a record, such as its batch, time or production line. A component image may already be cropped and still reveal product or process information through the image and its metadata. We need a purpose for the retained details and evidence for access and retention controls."
+  ],
+  "record.common": [
+    "The full record separates questions that can disappear inside a general statement such as keep the data secure. Processing location, transfer path, access roles, retention and deletion each need an answer. The owner must also be named.",
+    "Outputs are results produced by the system. A derived event can also be an output, and a log may record that event. Those overlapping descriptions do not settle how long the information should persist or who may use it.",
+    "An unknown should remain visible. Identify the evidence needed and the next verification step so someone can take the question forward. A completed-looking form does not establish that its proposed controls operate."
+  ]
+};
+
+export function resolveSpeakerNotes(snapshot) {
+  if (!snapshot || typeof snapshot !== "object") return null;
+  const { sceneId, representation, proposedBoundary, panelKind, inspectionCard, reviewSettled } = snapshot;
+  if (!["raw", "minimized_proposal"].includes(representation) ||
+      typeof proposedBoundary !== "string" || !Object.hasOwn(categories, proposedBoundary) ||
+      typeof reviewSettled !== "boolean" || (reviewSettled && sceneId !== "S003")) return null;
+
+  const representationKey = representation === "raw" ? "raw" : "candidate";
+  let blockIds;
+  if (panelKind === "stream") {
+    if (sceneId !== "S002" || typeof inspectionCard !== "string" || !Object.hasOwn(cards, inspectionCard)) return null;
+    blockIds = ["stream." + inspectionCard];
+  } else {
+    if (inspectionCard !== "none") return null;
+    if (panelKind === "record" && sceneId === "S005") {
+      blockIds = ["S005." + representationKey, "record.common", "category." + proposedBoundary];
+    } else if (panelKind === "none") {
+      switch (sceneId) {
+        case "S001":
+        case "S002":
+          blockIds = [sceneId + ".main"];
+          break;
+        case "S003":
+          blockIds = reviewSettled ? ["S003.entry", "S003.settled"] : ["S003.entry"];
+          break;
+        case "S004":
+          blockIds = ["S004." + representationKey, "S004.common"];
+          break;
+        case "S005":
+          blockIds = ["S005." + representationKey, "S005.common", "category." + proposedBoundary, "S005.handoff"];
+          break;
+      }
+    }
+  }
+
+  if (!blockIds?.every(id => Object.hasOwn(speakerNotesBlocks, id))) return null;
+  // Both reveal states use the same reading position as the script grows.
+  return { blockIds, viewKey: sceneId === "S003" ? sceneId : blockIds.join("|") };
+}
