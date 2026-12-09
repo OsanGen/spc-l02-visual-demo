@@ -63,7 +63,7 @@ export const scenes = [
       "Inference: a fact someone may deduce from patterns or relationships."
     ],
     "presenter_script": "The raw record may show people, equipment, movement and layout. A smaller candidate might be an occupancy event. Whether that event is accurate or sufficient for the task is still unknown. Time and location are context attached to a record; they are not an automatic next stage in a pipeline. Those details may reveal activity even when the raw image stays local.",
-    "advance_cue": "Advance after the camera layers are visible. Close any other stream card before the next scene.",
+    "advance_cue": "Advance once the raw record, proposed event, and attached context are visible.",
     "optional_question": "What might time and location reveal even when the raw image stays local?",
     "evidence_or_simulation_label": "Fictional teaching scenario. Motion and proposed routes are illustrative.",
     "animation_beats": [
@@ -113,8 +113,8 @@ export const scenes = [
   },
   {
     "scene_id": "S004",
-    "title": "Choose the proposed representation",
-    "headline": "Choose the proposed representation",
+    "title": "Raw video and the candidate event",
+    "headline": "Raw video and the candidate event",
     "learner_question": "What could the smallest useful representation be, and what still needs proof?",
     "on_screen_copy": [
       "Worked example: Camera",
@@ -137,7 +137,7 @@ export const scenes = [
       "Data minimization: use the least information and movement that support the stated purpose.",
       "Edge processing: computation near the source of the data."
     ],
-    "presenter_script": "Switch the proposed outbound representation from raw footage to a candidate occupancy event. The raw record remains local in this proposal. We have changed the representation, not proved that the event is useful, that context is harmless, or that a recipient's controls operate. The possible secondary paths stay visible as questions. The course separately prohibits continuous raw worker-facing video sent to a general external service for this scenario.",
+    "presenter_script": "The proposed outbound representation changes from raw footage to a candidate occupancy event. The raw record stays local in this proposal. Task fit, context, and recipient controls still need evidence. The possible secondary paths stay visible as questions. The course prohibits continuous raw worker-facing video sent to a general external service for this scenario.",
     "advance_cue": "Leave the selected representation visible and advance to the decision record.",
     "optional_question": "Which information changed, and which questions stayed open?",
     "evidence_or_simulation_label": "Fictional teaching scenario. Motion and proposed routes are illustrative.",
@@ -175,7 +175,7 @@ export const scenes = [
       "Prohibited: do not permit the specified use or movement for the stated purpose."
     ],
     "presenter_script": "The objects we inspected now become fields in the decision record. Propose a category and keep the missing evidence visible. A category is not proof that a route operates as intended. We will return to Slide 16 to interpret the comparison. Then your group will apply the same questions to Meridian's five streams and report its decision, risk, safeguard and evidence need.",
-    "advance_cue": "Use the manual Return to Slide 16 instruction. Do not launch an unverified URL.",
+    "advance_cue": "Return to Slide 16 for the comparison, then continue to Slides 17 and 18 for the group activity.",
     "optional_question": "What evidence would you need before allowing an outbound path?",
     "evidence_or_simulation_label": "Fictional teaching scenario. Motion and proposed routes are illustrative.",
     "animation_beats": [
@@ -215,7 +215,7 @@ export const beats = {
 export const interactions = {
   "I001": "Inspect stream",
   "I002": "Raw video / Candidate event",
-  "I003": "Reveal possible paths",
+  "I003": "Review possible paths",
   "I004": "Propose a boundary"
 };
 

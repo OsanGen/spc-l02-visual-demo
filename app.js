@@ -1,4 +1,4 @@
-import { scenes, beats, assets, cards, categories, matrixGroups, fullRecord, copy } from "./scene-data.js";
+import { scenes, beats, assets, cards, categories, matrixGroups, fullRecord, copy } from "./scene-data.js?v=2";
 
 const $ = id => document.getElementById(id);
 const all = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -83,7 +83,7 @@ let closeupOffset = { x: 0, y: 0 };
 let clockHandle = null;
 let startTime = 0;
 let panel = null;
-let manualMotionPreference = false;
+let comparisonVisited = false;
 
 for (const [key, value] of Object.entries(cards)) {
   const chip = el("span", "source-chip");
@@ -120,7 +120,6 @@ const matrixRows = matrixGroups.map(group => {
 text("compare-gaps", scenes[3].object_labels.unresolved);
 text("reference-item", copy.referenceItem + ".");
 text("reference-rule", copy.referenceRule);
-text("transition-copy", copy.transition);
 
 function updateChoices() {
   const category = categories[state.proposed_boundary];
@@ -387,16 +386,7 @@ function paint() {
   pairRaw.setAttribute("aria-hidden", String(alpha >= .5));
 }
 
-function renderControls() {
-  const playing = state.motion === "playing";
-  const final = state.phase === "final";
-  const compare = state.scene === "S004";
-  $("play").disabled = final || (compare && state.phase !== "transitioning");
-  $("play").setAttribute("aria-describedby", compare ? "play-hint" : "");
-  $("play-icon").setAttribute("href", playing ? "#i-pause" : "#i-play");
-  text("play-text", playing ? "Pause" : "Play");
-  $("reveal").disabled = final && state.scene === "S003";
-  $("reduced").checked = state.reduced_motion;
+function renderState() {
   $("previous").disabled = sceneIndex() === 0;
   $("next").disabled = sceneIndex() === order.length-1;
   Object.assign($("lesson-main").dataset, {
@@ -416,19 +406,19 @@ function finishBeat() {
   cancelClock();
   state.elapsed_ms = duration();
   state.phase = "final";
-  renderControls();
+  renderState();
 }
 function pauseClock() {
   if (state.motion !== "playing") return;
   state.elapsed_ms = Math.min(duration(),Math.max(state.elapsed_ms,performance.now()-startTime));
   if (state.elapsed_ms >= duration()) return finishBeat();
   cancelClock();
-  renderControls();
+  renderState();
 }
 function startClock() {
   if (state.motion === "playing" || state.phase === "final") return;
   if (state.reduced_motion || (state.scene === "S003" && narrow.matches)) return finishBeat();
-  cancelClock();
+  if (document.hidden) return;
   const epoch = state.scene_epoch;
   state.phase = "transitioning";
   state.motion = "playing";
@@ -440,14 +430,8 @@ function startClock() {
     paint();
     clockHandle = requestAnimationFrame(tick);
   }
-  renderControls();
+  renderState();
   clockHandle = requestAnimationFrame(tick);
-}
-function togglePlay() {
-  if ($("play").disabled) return;
-  if (panel) closePanel(true);
-  if (state.motion === "playing") pauseClock();
-  else startClock();
 }
 
 const visuals = [
@@ -455,7 +439,7 @@ const visuals = [
   { section:"Record inspection", subtitle:scenes[1].on_screen_copy[0], figure:"Quality inspection and worker awareness", symbol:"camera", legend:"Illustrative derivation", detail:scenes[1].on_screen_copy[3] },
   { section:"Path review", subtitle:"Worked example: Camera", figure:"Proposed main route", symbol:"paths", legend:"Possible path: verify · Possible copy: verify" },
   { section:"Representation comparison", subtitle:scenes[3].on_screen_copy[1], figure:"Worked example: Camera", symbol:"camera", legend:"No transfer authorized", detail:scenes[3].on_screen_copy[3] },
-  { section:"Decision record", subtitle:scenes[4].on_screen_copy[3], figure:scenes[4].on_screen_copy[0], symbol:"table", legend:"Record the same decision" }
+  { section:"Decision record", subtitle:scenes[4].on_screen_copy[4], figure:scenes[4].on_screen_copy[0], symbol:"table", legend:"Record the same decision", detail:scenes[4].on_screen_copy[3] }
 ];
 function placeReadingPanel() {
   if (!panel || narrow.matches || panel.kind === "notes") return;
@@ -502,12 +486,11 @@ function renderScene() {
     return term;
   }));
   show("inspector", i === 1);
-  show("review-actions", i === 2);
   show("compare-feedback", i === 3);
   show("path-summary", i >= 3);
   show("rule", i >= 3);
-  for (const id of ["proposal","matrix-actions","handoff"]) show(id,i === 4);
-  show("transition", false);
+  show("proposal", i === 4);
+  show("full-record", i === 4);
   text("rep-feedback", "");
   board.prepend(wireLayer);
   const factorySlot = i === 0 ? $("factory-home") : board.querySelector('[data-slot="factory"]');
@@ -522,7 +505,7 @@ function renderScene() {
   (i === 2 ? $("review-stop") : i === 3 ? $("comparison-stop") : $("figure-stop")).append(stop);
   updateChoices();
   layout();
-  renderControls();
+  renderState();
 }
 function focusScene() {
   $("scene-title").focus({ preventScroll: true });
@@ -530,32 +513,27 @@ function focusScene() {
   window.scrollTo(0,0);
   announce(scene().title);
 }
+function enterScene(index, forward) {
+  closePanel(false);
+  cancelClock();
+  state.scene = order[index];
+  if (state.scene === "S004") {
+    fadeFrom = 0;
+    if (!comparisonVisited) {
+      state.representation = "minimized_proposal";
+      comparisonVisited = true;
+    }
+  }
+  const animate = forward && (state.scene !== "S004" || candidate());
+  state.phase = animate ? "initial" : "final";
+  state.elapsed_ms = animate ? 0 : duration();
+  renderScene();
+  if (animate) startClock();
+}
 function navigate(offset) {
   const next = sceneIndex()+offset;
   if (next < 0 || next >= order.length) return;
-  closePanel(false);
-  cancelClock();
-  state.scene = order[next];
-  state.phase = offset < 0 || state.scene === "S004" ? "final" : "initial";
-  state.elapsed_ms = state.phase === "final" ? duration() : 0;
-  renderScene();
-  focusScene();
-}
-function replay() {
-  closePanel(false);
-  cancelClock();
-  state.phase = state.scene === "S004" ? "final" : "initial";
-  state.elapsed_ms = state.phase === "final" ? duration() : 0;
-  show("transition",false);
-  renderControls();
-  $("replay").focus({preventScroll:true});
-}
-function reset() {
-  closePanel(false);
-  cancelClock();
-  Object.assign(state, { scene: "S001", phase: "initial", elapsed_ms: 0, representation: "raw", proposed_boundary: "unset" });
-  fadeFrom = 0;
-  renderScene();
+  enterScene(next, offset > 0);
   focusScene();
 }
 function chooseRepresentation(value) {
@@ -576,14 +554,12 @@ function chooseBoundary() {
   state.proposed_boundary = $("boundary").value;
   updateChoices();
   layout();
-  renderControls();
+  renderState();
 }
 function setReduced(value) {
   state.reduced_motion = value;
-  if (value && state.phase === "transitioning") finishBeat();
-  // Keep an already displayed static equivalent stable when the preference changes back.
-  else if (!value && state.phase === "initial" && (["S001","S002","S005"].includes(state.scene))) finishBeat();
-  else renderControls();
+  if (value && state.phase !== "final") finishBeat();
+  else renderState();
 }
 
 function closePanel(restore = true) {
@@ -602,7 +578,7 @@ function addParagraph(root, title, content, className) {
 function openPanel(kind, opener, key) {
   if (panel && panel.opener === opener) return closePanel();
   closePanel(false);
-  pauseClock();
+  if (state.phase !== "final") finishBeat();
   panel = {kind,opener};
   const box = $("reading-panel");
   box.dataset.kind = kind;
@@ -656,11 +632,6 @@ function openPanel(kind, opener, key) {
 }
 $("previous").addEventListener("click", () => navigate(-1));
 $("next").addEventListener("click", () => navigate(1));
-$("play").addEventListener("click",togglePlay);
-$("reveal").addEventListener("click",togglePlay);
-$("replay").addEventListener("click",replay);
-$("reset").addEventListener("click",reset);
-$("show-final").addEventListener("click",() => { closePanel(false); finishBeat(); });
 $("notes").addEventListener("click",() => openPanel("notes",$("notes")));
 $("full-record").addEventListener("click",() => openPanel("record",$("full-record")));
 $("close-panel").addEventListener("click",() => closePanel());
@@ -668,31 +639,21 @@ $("boundary").addEventListener("change",chooseBoundary);
 for (const radio of all('[name="representation"]')) {
   radio.addEventListener("change",() => chooseRepresentation(radio.value));
 }
-$("return-slide").addEventListener("click",() => {
-  closePanel(false);
-  pauseClock();
-  show("transition",true);
-  $("transition").focus();
+systemMotion.addEventListener("change", event => setReduced(event.matches));
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pauseClock();
+  else startClock();
 });
-$("reduced").addEventListener("change",() => {
-  manualMotionPreference = true;
-  setReduced($("reduced").checked);
-});
-systemMotion.addEventListener("change",e => { if (!manualMotionPreference) setReduced(e.matches); });
-document.addEventListener("visibilitychange",() => { if (document.hidden) pauseClock(); });
 document.addEventListener("keydown",event => {
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (event.key === "Escape" && panel) { event.preventDefault(); closePanel(); return; }
+  if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
   const target = event.target;
-  if (!(target === document.body || target === document.documentElement || $("lesson-main").contains(target))) return;
-  if (target.closest('button, a, input, select, textarea, label, summary, [contenteditable]:not([contenteditable="false"]), [role="dialog"]')) return;
-  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-    event.preventDefault();
-    navigate(event.key === "ArrowRight" ? 1 : -1);
-  } else if (event.key === " " && !event.repeat) {
-    event.preventDefault();
-    togglePlay();
-  }
+  const inLesson = target === document.body || target === document.documentElement || $("lesson-main").contains(target);
+  const onControl = target.closest('button, a, input, select, textarea, label, summary, [contenteditable]:not([contenteditable="false"]), [role="dialog"]');
+  if (!$("controls").contains(target) && (!inLesson || onControl)) return;
+  event.preventDefault();
+  navigate(event.key === "ArrowRight" ? 1 : -1);
 });
 narrow.addEventListener("change",() => {
   if (narrow.matches && state.scene === "S003" && state.phase === "transitioning") finishBeat();
@@ -707,5 +668,5 @@ new ResizeObserver(entries => {
 }).observe($("diagram"));
 show("lesson-main",true);
 show("controls",true);
-renderScene();
+enterScene(0, true);
 show("offline-fallback",false);

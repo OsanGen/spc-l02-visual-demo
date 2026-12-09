@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#ffffff">
   <title>What leaves the factory? · Meridian | Lesson 2</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.js"></script>
+  <link rel="stylesheet" href="./styles.css?v=2">
+  <script type="module" src="./app.js?v=2"></script>
 </head>
 <body>
   <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -20,11 +20,6 @@
       <symbol id="i-defect_images" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.3"/><path d="m4 17 5-4 3 2 4-5 5 6"/></symbol>
       <symbol id="i-terms" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/></symbol>
       <symbol id="i-question" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 3v-3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8m-8 4h5"/></symbol>
-      <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8Z" fill="currentColor" stroke="none"/></symbol>
-      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5v14m10-14v14" stroke-width="3.4"/></symbol>
-      <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1 6M4 5v6h6"/></symbol>
-      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 9M3 5v5h5m4-3v5l3 2"/></symbol>
-      <symbol id="i-final" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7Zm14 0v14"/></symbol>
       <symbol id="i-left" viewBox="0 0 24 24"><path d="m13 6-6 6 6 6M7 12h13"/></symbol>
       <symbol id="i-right" viewBox="0 0 24 24"><path d="m11 6 6 6-6 6m6-6H4"/></symbol>
       <symbol id="i-paths" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5m-7 4v-4h14v4"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/></symbol>
@@ -62,9 +57,10 @@
       <div class="lesson-grid">
         <div class="visual-column">
           <figure id="diagram">
-            <figcaption class="figure-head"><span><svg class="icon"><use id="figure-icon" href="#i-factory"/></svg><span id="figure-title"></span></span><span id="figure-context"></span>
-          <div id="review-actions" class="action-row" hidden><button id="reveal" type="button" class="action"><svg class="icon"><use href="#i-paths"/></svg>Reveal possible paths</button></div>
-          <div id="matrix-actions" class="action-row" hidden><button id="full-record" type="button" class="action" aria-controls="reading-panel" aria-expanded="false"><svg class="icon"><use href="#i-table"/></svg>View full record</button></div>
+            <figcaption class="figure-head">
+              <span><svg class="icon"><use id="figure-icon" href="#i-factory"/></svg><span id="figure-title"></span></span>
+              <span id="figure-context"></span>
+              <button id="full-record" type="button" class="action" aria-controls="reading-panel" aria-expanded="false" hidden><svg class="icon"><use href="#i-table"/></svg>View full record</button>
             </figcaption>
             <div id="orientation" class="board canvas orientation" hidden>
               <div id="factory-home" class="factory-home"></div>
@@ -94,13 +90,14 @@
             </div>
             <div id="comparison" class="board canvas comparison" hidden>
               <div class="source-anchor"><div class="small-factory" data-slot="factory"></div><span>Local preprocessing: proposed</span></div>
-              <fieldset class="switcher"><legend>Proposed outbound representation</legend><div class="radio-pair">
-                <label><input type="radio" name="representation" value="raw" checked><span>Raw video</span></label>
-                <label><input type="radio" name="representation" value="minimized_proposal"><span>Candidate event</span></label>
-              </div><p id="play-hint">Choose Raw video or Candidate event.</p></fieldset>
               <div class="pair-grid">
                 <div class="record-node" id="cmp-raw"><div class="tile" data-slot="raw"></div><h3>Local raw record</h3></div>
-                <div class="record-node" id="cmp-out"><div class="tile outlined" data-slot="pair"></div><h3 data-rep></h3><div class="destination compact"><span class="gate-symbol" aria-hidden="true"></span>Destination unresolved</div></div>
+                <div class="record-node" id="cmp-out">
+                  <div class="tile outlined" data-slot="pair"></div>
+                  <h3 data-rep></h3>
+                  <p class="representation-label">Proposed outbound representation</p>
+                  <div class="destination compact"><span class="gate-symbol" aria-hidden="true"></span>Destination unresolved</div>
+                </div>
               </div>
               <div id="comparison-stop" class="stop-host"></div>
             </div>
@@ -111,14 +108,19 @@
             <div class="figure-foot"><span class="legend"><i aria-hidden="true"></i><span id="legend-text"></span></span><div id="figure-stop" class="stop-host"></div></div>
           </figure>
 
-          <div id="compare-feedback" hidden><p id="rep-feedback" class="inline-feedback" role="status"></p><p id="compare-gaps"></p></div>
+          <div id="compare-feedback" hidden>
+            <p id="compare-gaps"></p>
+            <fieldset class="switcher">
+              <legend>Compare representations</legend>
+              <div class="radio-pair">
+                <label><input type="radio" name="representation" value="raw" checked><span>Raw video</span></label>
+                <label><input type="radio" name="representation" value="minimized_proposal"><span>Candidate event</span></label>
+              </div>
+            </fieldset>
+            <p id="rep-feedback" class="inline-feedback" role="status"></p>
+          </div>
           <section id="path-summary" class="path-summary" hidden>
             <h2>Possible paths to verify</h2><div class="summary-paths"></div><p>Existence and location unverified.</p>
-          </section>
-          <section id="handoff" class="handoff" hidden>
-            <h2>Return to Slide 16, then defend the decision in the group activity.</h2>
-            <button id="return-slide" type="button" class="action">Return to Slide 16<svg class="icon"><use href="#i-right"/></svg></button>
-            <div id="transition" tabindex="-1" hidden><p id="transition-copy"></p><small>Slide 16 → Slides 17–18 → Group activity (ACT-L02-01)</small></div>
           </section>
         </div>
         <aside class="rail" aria-label="Scene discussion">
@@ -135,16 +137,10 @@
     </div>
   </main>
   <footer id="controls" hidden>
-    <div class="wrap toolbar" role="group" aria-label="Presenter controls">
-      <div class="transport">
-        <button id="play" class="play-button" type="button"><svg class="icon"><use id="play-icon" href="#i-play"/></svg><span id="play-text">Play</span></button>
-        <button id="replay" class="tool-button" type="button" title="Replay scene"><svg class="icon"><use href="#i-replay"/></svg><span>Replay scene</span></button>
-        <button id="show-final" class="tool-button" type="button"><svg class="icon"><use href="#i-final"/></svg><span>Show final state</span></button>
-        <button id="reset" class="tool-button" type="button" title="Reset demo"><svg class="icon"><use href="#i-reset"/></svg><span>Reset demo</span></button>
-        <label class="motion-control"><input type="checkbox" id="reduced"><span class="switch" aria-hidden="true"></span>Reduced motion</label>
-      </div>
-      <div class="paging"><button type="button" id="previous" class="page-button"><svg class="icon"><use href="#i-left"/></svg>Previous</button><button type="button" id="next" class="page-button primary">Next<svg class="icon"><use href="#i-right"/></svg></button></div>
-    </div>
+    <nav class="wrap toolbar" aria-label="Scene navigation">
+      <button type="button" id="previous" class="page-button"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>Previous</button>
+      <button type="button" id="next" class="page-button primary">Next<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+    </nav>
   </footer>
   <section id="reading-panel" role="dialog" aria-labelledby="panel-title" hidden>
     <div class="panel-head"><h2 id="panel-title"></h2><button id="close-panel" class="icon-button" type="button" aria-label="Close panel"><svg class="icon"><use href="#i-close"/></svg></button></div>

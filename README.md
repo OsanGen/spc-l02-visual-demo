@@ -4,9 +4,9 @@ An interactive Lesson 2 case study for Industrial AI Governance. Inspect five in
 
 ## Present the lesson
 
-Open the demo after Slide 15. **Play** runs the current animation. **Next** advances the lesson. **Show final state** brings the diagram directly to its reading position. Each scene includes presenter notes and a reduced-motion option.
+Open the demo after Slide 15. The opening animation plays on load. **Next** opens the next scene and starts its animation, then the scene holds for discussion. **Previous** shows the preceding scene fully revealed. The left and right arrow keys also navigate, and the demo follows the system's reduced-motion preference.
 
-The final scene contains a five-group decision summary and a full, 16-field camera record. **Return to Slide 16** displays the presenter's cue to switch back to the class slides.
+The fifth scene displays the cue to return to Slide 16 and continue to the group activity. Presenter notes, stream cards, comparison controls, the proposed category, and the full 16-field camera record are available for discussion.
 
 ## Run locally
 
