@@ -8,7 +8,7 @@ Open the demo after Slide 15. The opening animation plays on load. **Next** open
 
 The fifth scene displays the cue to return to Slide 16 and continue to the group activity. Stream cards, comparison controls, the proposed category, and the full 16-field camera record are available for discussion.
 
-Select any of the five stream buttons on the opening scene to jump straight to its inspection card in Scene 2.
+The opening names the five streams. **Next** opens the camera comparison automatically, with stream cards available during discussion.
 
 ## Speaker notes
 
@@ -47,7 +47,7 @@ This guide follows a fresh visit using **Next**. It lists the screen copy after 
 
 **Visual and motion**
 
-A blue and white factory inspection machine with a conveyor sits at the center. Five icon callouts connect to the machine on desktop, with Camera highlighted in blue. The 2.8-second opening sweeps a scan line across the machine and moves a small information packet along the conveyor illustration. The callouts stay visible for discussion. [Factory illustration](spc_l02_20261208_r001__stk_002_l02_inspection.png)
+A blue and white factory inspection machine with a conveyor sits at the center. Five labels connect to the machine on desktop, with a blue Camera icon. On small screens the labels wrap below the machine. The 2.8-second opening sweeps a scan line across the machine and moves a small information packet along the conveyor illustration. [Factory illustration](spc_l02_20261208_r001__stk_002_l02_inspection.png)
 
 ### 2. Look inside one camera record
 

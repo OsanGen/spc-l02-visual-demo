@@ -89,26 +89,17 @@ let panel = null;
 let comparisonVisited = false;
 
 for (const [key, value] of Object.entries(cards)) {
-  const chip = el("button", "source-chip");
-  chip.type = "button";
-  chip.dataset.stream = key;
-  chip.setAttribute("aria-haspopup", "dialog");
-  chip.setAttribute("aria-label", "Inspect " + value.name);
-  chip.append(icon(key), value.name);
-  $("source-chips").append(chip);
+  const label = el("li", "source-label");
+  label.dataset.stream = key;
+  label.append(icon(key), value.name);
+  $("source-labels").append(label);
   const button = el("button", "stream-button");
   button.type = "button";
   button.dataset.stream = key;
   button.setAttribute("aria-controls", "reading-panel");
   button.setAttribute("aria-expanded", "false");
   button.append(icon(key), value.name);
-  const inspect = () => openPanel("stream", button, key);
-  button.addEventListener("click", inspect);
-  chip.addEventListener("click", () => {
-    if (state.scene !== "S001") return;
-    navigate(1);
-    inspect();
-  });
+  button.addEventListener("click", () => openPanel("stream", button, key));
   $("stream-buttons").append(button);
 }
 for (const [key, category] of Object.entries(categories)) {
@@ -213,10 +204,10 @@ function layoutWires() {
     orientRect = box;
     const heights = [.37, .53, .70, .40, .66];
     streamWires.forEach(({key,line,end}, i) => {
-      const chip = rect(document.querySelector('.source-chip[data-stream="'+key+'"]'), board);
+      const label = rect(document.querySelector('.source-label[data-stream="'+key+'"]'), board);
       const left = i < 3;
-      const x = left ? chip.x+chip.w : chip.x;
-      const y = chip.y+chip.h/2;
+      const x = left ? label.x+label.w : label.x;
+      const y = label.y+label.h/2;
       const endX = box.x + box.w * (left ? .166 : .835);
       const endY = box.y + box.h * heights[i];
       const bend = mix(x,endX,.45);
