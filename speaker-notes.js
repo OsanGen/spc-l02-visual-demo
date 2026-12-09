@@ -1,7 +1,7 @@
 import {
-  cards, scenes, notesChannelName, notesSchemaVersion, notesText, notesVersion,
+  cards, introPages, scenes, notesChannelName, notesSchemaVersion, notesText, notesVersion,
   resolveSpeakerNotes, speakerNotesBlocks
-} from "./scene-data.js?v=3";
+} from "./scene-data.js?v=6";
 
 const $ = id => document.getElementById(id);
 const script = $("speaker-script");
@@ -77,10 +77,11 @@ function renderScript(snapshot, view) {
   if (blocksChanged) renderParagraphs(view.blockIds);
 
   const index = scenes.findIndex(scene => scene.scene_id === snapshot.sceneId);
-  const title = scenes[index].title;
+  const intro = introPages[snapshot.sceneId];
+  const title = intro?.title ?? scenes[index].title;
   const context = snapshot.panelKind === "stream" ? cards[snapshot.inspectionCard].name :
     snapshot.panelKind === "record" ? "Full camera record" : "";
-  const position = `Scene ${index + 1} of ${scenes.length}`;
+  const position = intro?.position ?? `Scene ${index + 1} of ${scenes.length}`;
   setText($("speaker-title"), title);
   setText($("speaker-position"), position);
   setText($("speaker-context"), context);

@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#ffffff">
   <title>What leaves the factory? · Meridian | Lesson 2</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./styles.css?v=5">
-  <script type="module" src="./app.js?v=5"></script>
+  <link rel="stylesheet" href="./styles.css?v=6">
+  <script type="module" src="./app.js?v=6"></script>
 </head>
 <body>
   <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -32,7 +32,7 @@
       <symbol id="i-backups" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v11c0 4 16 4 16 0V6M4 11c0 4 16 4 16 0"/></symbol>
     </defs>
   </svg>
-  <a class="skip-link" href="#scene-title">Skip to the lesson</a>
+  <a id="skip-to-lesson" class="skip-link" href="#cover-title">Skip to the lesson</a>
   <header class="topbar">
     <div class="wrap topbar-inner">
       <div class="identity"><span class="brand-icon" aria-hidden="true"><svg><use href="#i-factory"/></svg></span><b>Meridian</b><span class="course">Industrial AI Governance</span></div>
@@ -53,7 +53,49 @@
     <p>For the interactive version, open the app from its local server with JavaScript enabled.</p>
   </div>
   <main id="lesson-main" hidden>
-    <div class="wrap">
+    <div id="front-matter" class="wrap front-matter" hidden>
+      <section id="cover-page" class="front-page" aria-labelledby="cover-title" hidden>
+        <div class="front-copy">
+          <div class="front-accents" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <h1 id="cover-title" tabindex="-1"></h1>
+          <p class="front-subtitle">Follow one camera record to a boundary decision.</p>
+        </div>
+        <div class="front-stage cover-stage">
+          <div class="front-grid" aria-hidden="true"></div>
+          <div class="machine-platform" aria-hidden="true"></div>
+          <div id="cover-machine" class="front-machine"></div>
+          <ul class="cover-callouts" role="list" aria-label="Camera boundary concepts">
+            <li class="cover-callout callout-camera"><span class="callout-name">Raw camera record</span><i class="callout-trace" aria-hidden="true"></i></li>
+            <li class="cover-callout callout-event"><span class="callout-name">Candidate event</span><i class="callout-trace" aria-hidden="true"></i></li>
+            <li class="cover-callout callout-held"><span class="callout-name">Transfer held</span><i class="callout-trace" aria-hidden="true"></i></li>
+          </ul>
+        </div>
+      </section>
+      <section id="agenda-page" class="front-page front-agenda" aria-labelledby="agenda-title" hidden>
+        <div class="front-copy">
+          <div class="front-accents" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <h1 id="agenda-title" tabindex="-1"></h1>
+          <ol class="agenda-steps" role="list">
+            <li>Map the five streams</li>
+            <li>Open one camera record</li>
+            <li>Trace possible copies</li>
+            <li>Compare raw video with a candidate event</li>
+            <li>Record the boundary and evidence gaps</li>
+          </ol>
+        </div>
+        <div class="front-stage agenda-stage" aria-hidden="true">
+          <div class="front-grid"></div>
+          <ol class="agenda-route">
+            <li class="route-station"><span class="station-glyph"><svg class="icon"><use href="#i-factory"/></svg></span><span>Factory streams</span></li>
+            <li class="route-station"><span class="station-glyph"><svg class="icon"><use href="#i-camera"/></svg></span><span>Camera record</span></li>
+            <li class="route-station"><span class="station-glyph"><svg class="icon"><use href="#i-paths"/></svg></span><span>Possible copies</span></li>
+            <li class="route-station"><span class="station-glyph"><i class="station-event"></i></span><span>Candidate event</span></li>
+            <li class="route-station"><span class="station-glyph"><svg class="icon"><use href="#i-table"/></svg></span><span>Decision record</span></li>
+          </ol>
+        </div>
+      </section>
+    </div>
+    <div id="scene-content" class="wrap" hidden>
       <div class="scene-intro">
         <div><div id="scene-section" class="section-tag"></div><h1 id="scene-title" tabindex="-1"></h1><p id="scene-subtitle"></p></div>
         <div id="progress" aria-label="Scene progress"><span id="position"></span><div class="progress-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>

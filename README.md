@@ -4,7 +4,7 @@ An interactive Lesson 2 case study for Industrial AI Governance. Inspect five in
 
 ## Present the lesson
 
-Open the demo after Slide 15. The opening animation plays on load. **Next** opens the next scene and starts its animation, then the scene holds for discussion. **Previous** shows the preceding scene fully revealed. The left and right arrow keys also navigate, and the demo follows the system's reduced-motion preference.
+Open the demo after Slide 15. The cover animates on load. Press **Next** for the agenda, then **Next** again for the factory walkthrough. Forward navigation starts each page's animation, then it holds for discussion. **Previous** shows the preceding page fully revealed. The left and right arrow keys also navigate, and the demo follows the system's reduced-motion preference.
 
 The fifth scene displays the cue to return to Slide 16 and continue to the group activity. Stream cards, comparison controls, the proposed category, and the full 16-field camera record are available for discussion.
 
@@ -12,7 +12,7 @@ The opening names the five streams. **Next** opens the camera comparison automat
 
 ## Speaker notes
 
-Select **Speaker notes** in the demo header to open a separate reading tab on the current scene. Selecting it again focuses the same tab. The notes show the scene title, connection status, and text-size controls above the spoken paragraphs.
+Select **Speaker notes** in the demo header to open a separate reading tab on the current page. Selecting it again focuses the same tab. The reader has short opening cues for the cover and agenda, then follows the five numbered scene scripts. It shows the page title, connection status, and text-size controls above the spoken paragraphs.
 
 | Scene | What the notes follow |
 | --- | --- |
@@ -26,11 +26,25 @@ Use **Next** and **Previous** in the demo to move through the lesson. When shari
 
 ## Page-by-page guide
 
-This guide follows a fresh visit using **Next**. It lists the screen copy after each animation and describes the motion you see on the way. The desktop layout places the diagram on the left and the discussion question on the right. On narrow screens, the question, diagram, and supporting text stack.
+This guide follows a fresh visit using **Next**. It lists the screen copy after each animation and describes the motion you see on the way. The desktop walkthrough places the diagram on the left and the discussion question on the right. On narrow screens, the question, diagram, and supporting text stack.
+
+### Cover
+
+“What Leaves the Factory?” and “Follow one camera record to a boundary decision.” appear on a light panel. A dark technical grid frames the Meridian inspection machine. Three illuminated traces draw in around it with “Raw camera record”, “Candidate event”, and “Transfer held”.
+
+### Agenda
+
+“Follow the record” introduces five steps. The dark panel traces a route through the factory streams, camera record, possible copies, candidate event, and decision record.
+
+1. Map the five streams
+2. Open one camera record
+3. Trace possible copies
+4. Compare raw video with a candidate event
+5. Record the boundary and evidence gaps
 
 ### Shared interface
 
-- The header shows “Meridian”, “Industrial AI Governance” on wider screens, “Speaker notes”, and “Lesson 2”. A five-segment progress bar accompanies “SCENE 1 OF 5” through “SCENE 5 OF 5”.
+- The header shows “Meridian”, “Industrial AI Governance” on wider screens, “Speaker notes”, and “Lesson 2”. In the walkthrough, a five-segment progress bar accompanies “SCENE 1 OF 5” through “SCENE 5 OF 5”.
 - The navigation bar shows “Previous” and “Next”. An information line reads “Fictional teaching scenario. Motion and proposed routes are illustrative.”
 - The light blue discussion card is headed “DISCUSSION QUESTION”. Keyboard focus reveals “Skip to the lesson”, and opened panels have a close icon.
 - The transfer marker reads “Transfer held: evidence unresolved.” Choosing **Prohibited** changes the marker to “Do not transfer for this specified use.”

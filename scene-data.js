@@ -1,3 +1,8 @@
+export const introPages = {
+  cover: { title: "What Leaves the Factory?", position: "Cover" },
+  agenda: { title: "Follow the record", position: "Agenda" }
+};
+
 // Compiled from the supplied Lesson 2 visual-demo handoff, revision 3.
 
 export const scenes = [
@@ -373,7 +378,7 @@ export const copy = {
 };
 
 // Speaker notes implementation handoff, revision 1.
-export const notesSchemaVersion = 1;
+export const notesSchemaVersion = 2;
 export const notesVersion = "spc-l02-speaker-notes-v1";
 export const notesChannelName = sessionId => "spc-l02-speaker-notes:" + sessionId;
 export const notesText = {
@@ -387,6 +392,12 @@ export const notesText = {
 };
 
 export const speakerNotesBlocks = {
+  "cover.main": [
+    "We will follow one camera record through a fictional factory and decide what information, if any, should leave it."
+  ],
+  "agenda.main": [
+    "We will name Meridian's five streams, open the camera record, and trace possible copies. Then we will compare raw video with a candidate event and record the proposed boundary and the evidence still needed."
+  ],
   "S001.main": [
     "The slides introduced five information streams. Now follow one camera record and see what a boundary decision needs to include.",
     "Meridian is a fictional manufacturer considering quality inspection and worker awareness. The same environment produces camera video, LiDAR spatial measurements, vibration measurements, maintenance notes and defect images. LiDAR uses light to measure positions and distances. Telemetry means equipment measurements or status information. Multimodal means information in more than one form.",
@@ -488,6 +499,10 @@ export function resolveSpeakerNotes(snapshot) {
       blockIds = ["S005." + representationKey, "record.common", "category." + proposedBoundary];
     } else if (panelKind === "none") {
       switch (sceneId) {
+        case "cover":
+        case "agenda":
+          blockIds = [sceneId + ".main"];
+          break;
         case "S001":
         case "S002":
           blockIds = [sceneId + ".main"];

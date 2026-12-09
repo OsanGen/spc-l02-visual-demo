@@ -1,15 +1,17 @@
 import {
-  scenes, beats, assets, cards, categories, matrixGroups, fullRecord, copy,
+  introPages, scenes, beats, assets, cards, categories, matrixGroups, fullRecord, copy,
   notesChannelName, notesSchemaVersion, notesText, notesVersion
-} from "./scene-data.js?v=3";
+} from "./scene-data.js?v=6";
 
 const $ = id => document.getElementById(id);
 const all = (selector, root = document) => [...root.querySelectorAll(selector)];
 const order = scenes.map(scene => scene.scene_id);
+const introOrder = Object.keys(introPages);
+const pageOrder = [...introOrder, ...order];
 const narrow = matchMedia("(max-width: 1099px)");
 const systemMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const state = {
-  scene: "S001", phase: "initial", elapsed_ms: 0, motion: "paused", scene_epoch: 0,
+  page: "cover", phase: "initial", elapsed_ms: 0, motion: "paused", scene_epoch: 0,
   representation: "raw", proposed_boundary: "unset", inspection_card: "none",
   reduced_motion: systemMotion.matches, worked_case: "camera", execution_state: "NO_TRANSFER",
   evidence_status: "unverified"
@@ -20,7 +22,8 @@ const paths = [
   { name: "Support copies", icon: "copies", label: "Possible copy: verify" },
   { name: "Backups", icon: "backups", label: "Possible copy: verify" }
 ];
-const sceneIndex = () => order.indexOf(state.scene);
+const pageIndex = () => pageOrder.indexOf(state.page);
+const sceneIndex = () => order.indexOf(state.page);
 const scene = () => scenes[sceneIndex()];
 const duration = () => beats[scene().animation_beats[0]].duration_ms;
 const candidate = () => state.representation === "minimized_proposal";
@@ -30,8 +33,8 @@ const clamp = n => Math.min(1, Math.max(0, n));
 const interval = (t, start, end) => clamp((t - start) / (end - start));
 const smooth = n => n * n * (3 - 2 * n);
 const mix = (a, b, proportion) => a + (b - a) * proportion;
-const secondaryPathsVisible = () => state.scene === "S004" || state.scene === "S005" ||
-  (state.scene === "S003" && (state.phase === "final" || state.elapsed_ms >= 2400));
+const secondaryPathsVisible = () => state.page === "S004" || state.page === "S005" ||
+  (state.page === "S003" && (state.phase === "final" || state.elapsed_ms >= 2400));
 
 function el(tag, className, content) {
   const node = document.createElement(tag);
@@ -315,21 +318,22 @@ function paintMatrix(progress) {
 }
 
 function pairOpacity() {
-  if (state.scene === "S002") return 1;
+  if (state.page === "S002") return 1;
   const target = candidate() ? 1 : 0;
-  if (state.scene !== "S004" || state.phase !== "transitioning") return target;
+  if (state.page !== "S004" || state.phase !== "transitioning") return target;
   const progress = 1 - (1 - clamp(state.elapsed_ms / duration())) ** 3;
   return mix(fadeFrom,target,progress);
 }
 function paint() {
   const t = state.elapsed_ms;
-  const p = clamp(t/duration());
-  const name = boards[sceneIndex()];
   const attrs = $("lesson-main").dataset;
   attrs.elapsedMs = String(Math.round(t));
   attrs.phase = state.phase;
   attrs.motion = state.motion;
   attrs.secondaryPathsVisible = String(secondaryPathsVisible());
+  const name = boards[sceneIndex()];
+  if (!name) return;
+  const p = clamp(t/duration());
   if (name === "orientation" && orientRect) {
     const box = orientRect;
     const scanning = state.phase === "transitioning" && !state.reduced_motion;
@@ -390,10 +394,10 @@ function paint() {
 }
 
 function renderState() {
-  $("previous").disabled = sceneIndex() === 0;
-  $("next").disabled = sceneIndex() === order.length-1;
+  $("previous").disabled = pageIndex() === 0;
+  $("next").disabled = pageIndex() === pageOrder.length-1;
   Object.assign($("lesson-main").dataset, {
-    scene: state.scene, representation: state.representation, proposedBoundary: state.proposed_boundary,
+    page: state.page, scene: scene()?.scene_id ?? "", representation: state.representation, proposedBoundary: state.proposed_boundary,
     workedCase: state.worked_case, executionState: state.execution_state, evidenceStatus: state.evidence_status,
     inspectionCard: state.inspection_card, sceneEpoch: state.scene_epoch, reducedMotion: state.reduced_motion
   });
@@ -421,7 +425,7 @@ function pauseClock() {
 }
 function startClock() {
   if (state.motion === "playing" || state.phase === "final") return;
-  if (state.reduced_motion || (state.scene === "S003" && narrow.matches)) return finishBeat();
+  if (state.reduced_motion || (state.page === "S003" && narrow.matches)) return finishBeat();
   if (document.hidden) return;
   const epoch = state.scene_epoch;
   state.phase = "transitioning";
@@ -451,9 +455,10 @@ function placeReadingPanel() {
   $("reading-panel").style.setProperty("--diagram-right", (innerWidth-edge+12)+"px");
 }
 function layout() {
+  if (!scene()) return;
   placeReadingPanel();
   layoutWires();
-  if (state.scene === "S005") measureMatrix();
+  if (state.page === "S005") measureMatrix();
   paint();
 }
 function renderScene() {
@@ -511,37 +516,57 @@ function renderScene() {
   layout();
   renderState();
 }
-function focusScene() {
-  $("scene-title").focus({ preventScroll: true });
+function focusPage() {
+  const intro = introPages[state.page];
+  $(intro ? state.page + "-title" : "scene-title").focus({ preventScroll: true });
   $("lesson-main").scrollTop = 0;
   window.scrollTo(0,0);
-  announce(scene().title);
+  announce(intro?.title ?? scene().title);
 }
-function enterScene(index, forward) {
+function enterPage(index, forward) {
   closePanel(false);
   cancelClock();
-  state.scene = order[index];
-  if (state.scene === "S004") {
+  state.page = pageOrder[index];
+  const intro = introPages[state.page];
+  show("front-matter", Boolean(intro));
+  show("scene-content", !intro);
+  for (const id of introOrder) {
+    const active = state.page === id;
+    show(id + "-page", active);
+    $(id + "-page").classList.toggle("front-entering", active && forward);
+  }
+  $("skip-to-lesson").setAttribute("href", intro ? "#" + state.page + "-title" : "#scene-title");
+  if (intro) {
+    state.phase = "final";
+    state.elapsed_ms = 0;
+    if (state.page === "cover") {
+      factory.style.transform = "";
+      $("cover-machine").append(factory);
+    }
+    renderState();
+    return;
+  }
+  if (state.page === "S004") {
     fadeFrom = 0;
     if (!comparisonVisited) {
       state.representation = "minimized_proposal";
       comparisonVisited = true;
     }
   }
-  const animate = forward && (state.scene !== "S004" || candidate());
+  const animate = forward && (state.page !== "S004" || candidate());
   state.phase = animate ? "initial" : "final";
   state.elapsed_ms = animate ? 0 : duration();
   renderScene();
   if (animate) startClock();
 }
 function navigate(offset) {
-  const next = sceneIndex()+offset;
-  if (next < 0 || next >= order.length) return;
-  enterScene(next, offset > 0);
-  focusScene();
+  const next = pageIndex()+offset;
+  if (next < 0 || next >= pageOrder.length) return;
+  enterPage(next, offset > 0);
+  focusPage();
 }
 function chooseRepresentation(value) {
-  if (state.scene !== "S004" || state.representation === value) return;
+  if (state.page !== "S004" || state.representation === value) return;
   fadeFrom = pairOpacity();
   cancelClock();
   state.representation = value;
@@ -554,7 +579,7 @@ function chooseRepresentation(value) {
   scheduleNotesState();
 }
 function chooseBoundary() {
-  if (state.scene !== "S005") return;
+  if (state.page !== "S005") return;
   finishBeat();
   state.proposed_boundary = $("boundary").value;
   updateChoices();
@@ -648,12 +673,12 @@ let notesStateQueued = false;
 
 function sendNotesState(reply = false) {
   const projection = {
-    sceneId: state.scene,
+    sceneId: state.page,
     representation: state.representation,
     proposedBoundary: state.proposed_boundary,
     panelKind: panel?.kind ?? "none",
     inspectionCard: state.inspection_card,
-    reviewSettled: state.scene === "S003" && state.phase === "final"
+    reviewSettled: state.page === "S003" && state.phase === "final"
   };
   const key = JSON.stringify(projection);
   const changed = key !== lastNotesKey;
@@ -736,7 +761,7 @@ document.addEventListener("keydown",event => {
   navigate(event.key === "ArrowRight" ? 1 : -1);
 });
 narrow.addEventListener("change",() => {
-  if (narrow.matches && state.scene === "S003" && state.phase === "transitioning") finishBeat();
+  if (narrow.matches && state.page === "S003" && state.phase === "transitioning") finishBeat();
   layout();
 });
 let diagramWidth = 0;
@@ -748,5 +773,6 @@ new ResizeObserver(entries => {
 }).observe($("diagram"));
 show("lesson-main",true);
 show("controls",true);
-enterScene(0, true);
+for (const [id, page] of Object.entries(introPages)) text(id + "-title", page.title);
+enterPage(0, true);
 show("offline-fallback",false);
