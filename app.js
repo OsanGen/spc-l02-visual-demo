@@ -89,8 +89,11 @@ let panel = null;
 let comparisonVisited = false;
 
 for (const [key, value] of Object.entries(cards)) {
-  const chip = el("span", "source-chip");
+  const chip = el("button", "source-chip");
+  chip.type = "button";
   chip.dataset.stream = key;
+  chip.setAttribute("aria-haspopup", "dialog");
+  chip.setAttribute("aria-label", "Inspect " + value.name);
   chip.append(icon(key), value.name);
   $("source-chips").append(chip);
   const button = el("button", "stream-button");
@@ -99,7 +102,13 @@ for (const [key, value] of Object.entries(cards)) {
   button.setAttribute("aria-controls", "reading-panel");
   button.setAttribute("aria-expanded", "false");
   button.append(icon(key), value.name);
-  button.addEventListener("click", () => openPanel("stream", button, key));
+  const inspect = () => openPanel("stream", button, key);
+  button.addEventListener("click", inspect);
+  chip.addEventListener("click", () => {
+    if (state.scene !== "S001") return;
+    navigate(1);
+    inspect();
+  });
   $("stream-buttons").append(button);
 }
 for (const [key, category] of Object.entries(categories)) {

@@ -8,6 +8,8 @@ Open the demo after Slide 15. The opening animation plays on load. **Next** open
 
 The fifth scene displays the cue to return to Slide 16 and continue to the group activity. Stream cards, comparison controls, the proposed category, and the full 16-field camera record are available for discussion.
 
+Select any of the five stream buttons on the opening scene to jump straight to its inspection card in Scene 2.
+
 ## Speaker notes
 
 Select **Speaker notes** in the demo header to open a separate reading tab on the current scene. Selecting it again focuses the same tab. The notes show the scene title, connection status, and text-size controls above the spoken paragraphs.
