@@ -714,7 +714,11 @@ function openSpeakerNotes() {
   const sessionId = notesSession.presentationSessionId;
   if (!notesTab || notesTab.closed) {
     try {
-      notesTab = window.open("./speaker-notes.html#session=" + sessionId, "spc-l02-speaker-notes-" + sessionId);
+      const appUrl = new URL(import.meta.url);
+      const notesUrl = new URL("./speaker-notes.html", appUrl);
+      notesUrl.search = appUrl.search;
+      notesUrl.hash = "session=" + sessionId;
+      notesTab = window.open(notesUrl.href, "spc-l02-speaker-notes-" + sessionId);
     } catch {
       notesTab = null;
     }
