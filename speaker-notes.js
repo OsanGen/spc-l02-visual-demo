@@ -1,7 +1,7 @@
 import {
-  cards, introPages, scenes, notesChannelName, notesSchemaVersion, notesText, notesVersion,
+  cards, categories, slides, notesChannelName, notesSchemaVersion, notesText, notesVersion,
   resolveSpeakerNotes, speakerNotesBlocks
-} from "./scene-data.js?v=6";
+} from "./scene-data.js?v=14";
 
 const $ = id => document.getElementById(id);
 const script = $("speaker-script");
@@ -76,19 +76,21 @@ function renderScript(snapshot, view) {
   const blocksChanged = previous?.blockIds.join("|") !== view.blockIds.join("|");
   if (blocksChanged) renderParagraphs(view.blockIds);
 
-  const index = scenes.findIndex(scene => scene.scene_id === snapshot.sceneId);
-  const intro = introPages[snapshot.sceneId];
-  const title = intro?.title ?? scenes[index].title;
+  const index = slides.findIndex(slide => slide.id === snapshot.sceneId);
+  const { title, chapter } = slides[index];
+  const position = `Slide ${index + 1} of ${slides.length}`;
   const context = snapshot.panelKind === "stream" ? cards[snapshot.inspectionCard].name :
     snapshot.panelKind === "record" ? "Full camera record" : "";
-  const position = intro?.position ?? `Scene ${index + 1} of ${scenes.length}`;
   setText($("speaker-title"), title);
   setText($("speaker-position"), position);
   setText($("speaker-context"), context);
   $("speaker-position").hidden = false;
   $("speaker-context").hidden = !context;
-  if (changedScene || changedPanel) {
-    setText($("speaker-announcement"), [position, title, context].filter(Boolean).join(". "));
+  if (changedScene || changedPanel || (blocksChanged && chapter >= 4)) {
+    const details = [position, title, context];
+    if (chapter >= 4) details.push(snapshot.representation === "raw" ? "Raw camera record" : "Proposed occupancy event");
+    if (chapter === 5) details.push(categories[snapshot.proposedBoundary].label);
+    setText($("speaker-announcement"), details.filter(Boolean).join(". "));
   }
 
   current = { ...snapshot, ...view };

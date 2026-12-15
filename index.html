@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#ffffff">
   <title>What leaves the factory? · Meridian | Lesson 2</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./styles.css?v=6">
-  <script type="module" src="./app.js?v=7"></script>
+  <link rel="stylesheet" href="./styles.css?v=14">
+  <script type="module" src="./app.js?v=14"></script>
 </head>
 <body>
   <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -30,6 +30,13 @@
       <symbol id="i-log" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></symbol>
       <symbol id="i-copies" viewBox="0 0 24 24"><rect x="8" y="7" width="12" height="14" rx="2"/><path d="M6 17H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></symbol>
       <symbol id="i-backups" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v11c0 4 16 4 16 0V6M4 11c0 4 16 4 16 0"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+      <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 19a5 5 0 0 1-1-10 6 6 0 0 1 12 1 4.5 4.5 0 0 1 0 9Z"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+      <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M5 6l1 15h12l1-15M9 6V3h6v3m-5 4v7m4-7v7"/></symbol>
+      <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0Z"/></symbol>
     </defs>
   </svg>
   <a id="skip-to-lesson" class="skip-link" href="#cover-title">Skip to the lesson</a>
@@ -53,7 +60,7 @@
     <p>For the interactive version, open the app from its local server with JavaScript enabled.</p>
   </div>
   <main id="lesson-main" hidden>
-    <div id="front-matter" class="wrap front-matter" hidden>
+    <div id="front-matter" class="front-matter">
       <section id="cover-page" class="front-page" aria-labelledby="cover-title" hidden>
         <div class="front-copy">
           <div class="front-accents" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
@@ -94,104 +101,24 @@
           </ol>
         </div>
       </section>
-    </div>
-    <div id="scene-content" class="wrap" hidden>
-      <div class="scene-intro">
-        <div><div id="scene-section" class="section-tag"></div><h1 id="scene-title" tabindex="-1"></h1><p id="scene-subtitle"></p></div>
-        <div id="progress" aria-label="Scene progress"><span id="position"></span><div class="progress-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
-      </div>
-      <div class="lesson-grid">
-        <div class="visual-column">
-          <figure id="diagram">
-            <figcaption class="figure-head">
-              <span><svg class="icon"><use id="figure-icon" href="#i-factory"/></svg><span id="figure-title"></span></span>
-              <span id="figure-context"></span>
-              <button id="full-record" type="button" class="action" aria-controls="reading-panel" aria-expanded="false" hidden><svg class="icon"><use href="#i-table"/></svg>View full record</button>
-            </figcaption>
-            <div id="orientation" class="board canvas orientation" hidden>
-              <div id="factory-home" class="factory-home"></div>
-              <ul id="source-labels" role="list" aria-label="Five data streams"></ul>
-            </div>
-            <div id="inspection" class="board canvas inspection" hidden>
-              <div class="source-anchor"><div class="small-factory" data-slot="factory"></div><span>Camera</span></div>
-              <div class="pair-grid">
-                <div class="record-node" id="ins-raw"><div class="tile" data-slot="raw"></div><h3>Raw camera record</h3><p class="context-tag">Time: necessary?</p></div>
-                <div class="record-node" id="ins-candidate"><div class="tile" data-slot="pair"></div><h3>Proposed occupancy event</h3><p class="context-tag">Location: necessary?</p></div>
-              </div>
-              <div class="relation-strip">Context attached when needed</div>
-            </div>
-            <div id="review" class="board canvas review" hidden>
-              <div id="scope-label" class="scope-label">Review scope</div>
-              <div id="review-route" class="route-layout">
-                <div id="local-perimeter" class="local-perimeter">
-                  <div class="perimeter-label">Local processing boundary</div>
-                  <div class="local-contents"><div data-slot="factory" class="route-factory"></div><div id="review-item" class="mini-record"><div class="tile" data-slot="pair"></div><span data-rep></span></div></div>
-                </div>
-                <div class="destination"><span class="gate-symbol" aria-hidden="true"></span>Destination unresolved</div>
-              </div>
-              <div id="review-stop" class="stop-host"></div>
-              <div class="branch-caption" id="branch-caption">Possible paths to verify</div>
-              <div id="path-nodes" class="path-nodes"></div>
-              <p id="review-question" class="review-question">Check access, retention and deletion across every applicable path.</p>
-            </div>
-            <div id="comparison" class="board canvas comparison" hidden>
-              <div class="source-anchor"><div class="small-factory" data-slot="factory"></div><span>Local preprocessing: proposed</span></div>
-              <div class="pair-grid">
-                <div class="record-node" id="cmp-raw"><div class="tile" data-slot="raw"></div><h3>Local raw record</h3></div>
-                <div class="record-node" id="cmp-out">
-                  <div class="tile outlined" data-slot="pair"></div>
-                  <h3 data-rep></h3>
-                  <p class="representation-label">Proposed outbound representation</p>
-                  <div class="destination compact"><span class="gate-symbol" aria-hidden="true"></span>Destination unresolved</div>
-                </div>
-              </div>
-              <div id="comparison-stop" class="stop-host"></div>
-            </div>
-            <div id="record" class="board canvas record" hidden>
-              <div class="matrix-anchor"><div data-slot="factory" class="small-factory"></div><div class="tiny-tile" data-slot="pair"></div><span>Worked example: Camera</span></div>
-              <div id="matrix-board"></div>
-            </div>
-            <div class="figure-foot"><span class="legend"><i aria-hidden="true"></i><span id="legend-text"></span></span><div id="figure-stop" class="stop-host"></div></div>
-          </figure>
-
-          <div id="compare-feedback" hidden>
-            <p id="compare-gaps"></p>
-            <fieldset class="switcher">
-              <legend>Compare representations</legend>
-              <div class="radio-pair">
-                <label><input type="radio" name="representation" value="raw" checked><span>Raw video</span></label>
-                <label><input type="radio" name="representation" value="minimized_proposal"><span>Candidate event</span></label>
-              </div>
-            </fieldset>
-            <p id="rep-feedback" class="inline-feedback" role="status"></p>
-          </div>
-          <section id="path-summary" class="path-summary" hidden>
-            <h2>Possible paths to verify</h2><div class="summary-paths"></div><p>Existence and location unverified.</p>
-          </section>
-        </div>
-        <aside class="rail" aria-label="Scene discussion">
-          <section class="focus-card"><h2 class="rail-label"><svg class="icon"><use href="#i-question"/></svg>Discussion question</h2><p id="learner-question"></p><p id="focus-detail"></p></section>
-          <section id="inspector" class="tools-block" aria-labelledby="inspect-label" hidden>
-            <h2 id="inspect-label">Inspect stream</h2><div id="stream-buttons" class="streams"></div>
-          </section>
-          <section id="proposal" class="proposal" hidden><label for="boundary">Propose a boundary</label><select id="boundary"></select><p id="proposal-feedback" role="status"></p></section>
-          <section class="terms"><h2 class="rail-label"><svg class="icon"><use href="#i-terms"/></svg><span id="terms-title">Key terms</span></h2><dl id="definitions"></dl></section>
-          <section id="rule" class="rule" hidden><h2 class="rail-label">Course reference</h2><p id="reference-item"></p><p id="reference-rule"></p></section>
-        </aside>
-      </div>
-      <p class="evidence-footer"><svg class="icon"><use href="#i-info"/></svg><span id="evidence"></span></p>
+      <div id="walkthrough"></div>
     </div>
   </main>
   <footer id="controls" hidden>
-    <nav class="wrap toolbar" aria-label="Scene navigation">
+    <nav class="wrap toolbar" aria-label="Slide navigation">
+      <div class="progress">
+        <span id="position"></span>
+        <div class="progress-track" aria-hidden="true"><i></i></div>
+        <span id="chapter"></span>
+      </div>
       <button type="button" id="previous" class="page-button"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>Previous</button>
       <button type="button" id="next" class="page-button primary">Next<svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
     </nav>
   </footer>
-  <section id="reading-panel" role="dialog" aria-labelledby="panel-title" hidden>
+  <dialog id="reading-panel" aria-labelledby="panel-title">
     <div class="panel-head"><h2 id="panel-title"></h2><button id="close-panel" class="icon-button" type="button" aria-label="Close panel"><svg class="icon"><use href="#i-close"/></svg></button></div>
     <div id="panel-body"></div>
-  </section>
+  </dialog>
   <div id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>
