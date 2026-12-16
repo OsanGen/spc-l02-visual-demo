@@ -88,11 +88,19 @@ function inspectFrame() {
   );
   const buttons = [...actions].filter(el => el.matches("button"));
   if (buttons.map(el => el.id).join(",") !== "previous,next") issues.push("Unexpected button set");
-  if (buttons.some(el => !shown(el) || el.tabIndex < 0 || el.closest("[aria-hidden=true], [inert]"))) {
-    issues.push("Unreachable navigation button");
+  const links = [...actions].filter(el => el.matches("a[href]"));
+  const reader = links[0];
+  if (links.length !== 1 || reader.id !== "open-notes" || !reader.closest("nav") ||
+      reader.innerText.trim() !== "Speaker Notes" || !reader.target || reader.target === "_self" ||
+      new URL(reader.href).searchParams.get("slide") !== current.dataset.stop) {
+    issues.push("Expected one Speaker Notes link paired to this slide");
+  }
+  const controls = [...links,...buttons];
+  if (controls.some(el => !shown(el) || el.tabIndex < 0 || el.closest("[aria-hidden=true], [inert]"))) {
+    issues.push("Unreachable navigation control");
   }
   for (const el of actions) {
-    if (buttons.includes(el) || (el.matches("[tabindex]") && el.tabIndex < 0 && !el.matches("[onclick]"))) continue;
+    if (controls.includes(el) || (el.matches("[tabindex]") && el.tabIndex < 0 && !el.matches("[onclick]"))) continue;
     issues.push("Stray control " + el.outerHTML.slice(0, 100));
   }
   for (const el of current.querySelectorAll("*")) {
@@ -108,7 +116,8 @@ function inspectFrame() {
     if (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) issues.push("Overflow in " + (el.id || el.tagName));
   }
   if (scrollX || scrollY || document.querySelector("#lesson-main").scrollTop) issues.push("Page scrolled");
-  const boxes = buttons.map(b => b.getBoundingClientRect());
+  const boxes = controls.map(b => b.getBoundingClientRect());
+  if (boxes.some((b, i) => i && b.left < boxes[i-1].right)) issues.push("Overlapping controls");
   if (boxes.some(b => b.width < 42 || b.height < 42 || b.top < 0 || b.bottom > innerHeight + 1 ||
     b.left < 0 || b.right > innerWidth + 1)) issues.push("Control too small or offscreen");
   const walker = document.createTreeWalker(current, NodeFilter.SHOW_TEXT);
@@ -147,7 +156,7 @@ function inspectFrame() {
     }
   }
   return {
-    text: current.innerText.replace(/\s+/g, " ").trim(), boxes: buttons.map(box),
+    text: current.innerText.replace(/\s+/g, " ").trim(), boxes: controls.map(box),
     chart: Boolean(axis), gate: gate && box(gate), cell: pair && box(pair),
     lanes: [...current.querySelectorAll("[data-lane] .sample")].map(box),
     moving: document.getAnimations().some(a => a.playState === "running" && a.effect.getTiming().duration > 10 &&
@@ -545,7 +554,7 @@ async function main() {
     await slowAssets(context);
     await Promise.all([reducedAndTouch(touch), interruptions(context)]);
     assert.deepEqual(errors, [], "Page, popup or resource errors");
-    console.log(engine + " passed. Living factory, autoplay and decode fallback, all 14 stops forward and back, two controls only, gate clearance, chart, routes, notes, keyboard, rapid interrupts, failed image, delayed font, reload and " + sizes.length + " reduced-motion layouts.");
+    console.log(engine + " passed. Living factory, autoplay and decode fallback, all 14 stops forward and back, Speaker Notes plus Previous and Next only, gate clearance, chart, routes, notes, keyboard, rapid interrupts, failed image, delayed font, reload and " + sizes.length + " reduced-motion layouts.");
   } finally {
     await browser.close();
   }

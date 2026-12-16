@@ -6,7 +6,9 @@ A fictional factory needs to know whether someone is in Zone B. The class follow
 
 ## Present the case
 
-Use **Previous** and **Next**. One press moves one slide. There are 14 slides and 13 forward presses, including in portrait and short landscape layouts.
+Click **Speaker Notes** once to open a separate tab for the current slide. A green **Following** indicator confirms that it is paired. Share just the demo tab. For a two-screen presentation, move the notes tab to the presenter display. Reload the demo to replay the opening after setup.
+
+Use **Previous** and **Next** in the demo. The notes follow both directions. One press moves one slide. There are 14 slides and 13 forward presses, including in portrait and short landscape layouts.
 
 - Right and Page Down advance. Left and Page Up go back. Enter and Space activate the focused button.
 - Going back shows the finished slide immediately. Previous from the agenda returns to the working cell. Next can interrupt the close-up or any transition. Nothing advances on a timer.
@@ -36,9 +38,13 @@ The agenda miniatures introduce five stations. Each subsequent stop keeps the or
 
 Motion never controls the slide number. Previous returns to a complete view without replaying the observation, derivation or drawer entrance. A hidden tab stops playback. Returning resumes the completed view. System reduced motion uses static artwork, as does a player that cannot start. The diagrams, labels and status remain available in those states.
 
-## Instructor reference
+## Speaker notes
 
-The optional [instructor notes](speaker-notes.html) contain the full scripts, all five data streams, four boundary categories and 16 fields of the worked camera record. They can be read or printed independently. A reader opened separately in the same browser profile on the same site follows the current slide through BroadcastChannel when available. For synchronized use, keep one presentation running. The demo never opens a second window.
+The reader shows one word-for-word script at a time. Read the final paragraph marked in yellow, too. Adjust the text with **A−**, **Reset** and **A+**. Printing includes the full script for all 14 slides.
+
+The slide menu opens a passage or the separate **Reference** section in manual mode without changing the audience view. The reference covers the five data streams, four boundary categories and 16 fields of the worked camera record. Select **Reconnect** to follow the presentation again.
+
+Each demo links to its own reader through BroadcastChannel in the same browser profile and on the same site. A [reader opened directly](speaker-notes.html) can follow a single active demo. If there are multiple demos, open **Speaker Notes** from the one you are presenting. Manual reading remains available when cross-tab messaging is unavailable.
 
 | Slides | What to look for |
 | --- | --- |
@@ -62,6 +68,8 @@ Run the browser harness with Node.js and Playwright available to Node, with Chro
 ```sh
 node qa/verify.cjs http://127.0.0.1:8014/ chromium
 node qa/verify.cjs http://127.0.0.1:8014/ webkit
+node qa/notes.cjs http://127.0.0.1:8014/ chromium
+node qa/notes.cjs http://127.0.0.1:8014/ webkit
 node qa/scenes.cjs http://127.0.0.1:8014/ chromium
 node qa/scenes.cjs http://127.0.0.1:8014/ webkit
 node qa/loops.cjs http://127.0.0.1:8014/ chromium 300
@@ -70,7 +78,7 @@ node qa/factory.cjs http://127.0.0.1:8014/ chromium 300
 node qa/factory.cjs http://127.0.0.1:8014/ webkit 300
 ```
 
-The harness checks navigation, the two-control limit, teaching content, marker positions, gate clearance in motion, matched layouts, input interruptions, reduced motion, touch, resizing, delayed fonts, an unavailable image, reloads and note synchronization. Review the actual imagery and motion as well, particularly the camera change at 04, the gate at 07–08 and the two aligned routes at 10–11.
+The harness checks the three footer controls, teaching content, marker positions, gate clearance in motion, matched layouts, input interruptions, reduced motion, touch, resizing, delayed fonts, an unavailable image and reloads. The notes suite opens a real second tab and checks the exact script, slide changes, independent presentations, manual mode, reconnect and print. Review the actual imagery and motion as well, particularly the camera change at 04, the gate at 07–08 and the two aligned routes at 10–11.
 
 ## Maintain the presentation
 

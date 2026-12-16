@@ -303,3 +303,24 @@ mark::before { content:""; position:absolute; z-index:-1; inset:60% -.04em 1% -.
 .debate .gate { margin-right:auto; }
 .closing-art { overflow:hidden; }
 .closing-art img { transform-origin:55% 13%; }
+
+#open-notes {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:44px; padding-inline:9px; border-radius:9px;
+  color:var(--blue); font-size:15px; font-weight:600; text-decoration:none; white-space:nowrap;
+}
+#open-notes svg { width:16px; height:16px; }
+#open-notes:hover { background:var(--sky); }
+#open-notes:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+@media (max-width:800px) { #chapter { display:none; } }
+@media (max-width:520px) {
+  nav svg { display:none; }
+  .bar { gap:6px; padding-inline:8px; }
+  nav button { padding-inline:9px; }
+  #open-notes { font-size:14px; padding-inline:4px; }
+}
+@media (max-width:370px) {
+  .bar { gap:4px; font-size:12px; }
+  nav button, #open-notes { font-size:13px; padding-inline:5px; }
+  nav button { min-width:48px; }
+}

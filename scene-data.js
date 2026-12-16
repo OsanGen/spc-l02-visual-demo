@@ -3,112 +3,115 @@ export const slides = [
   {
     id: "cover", title: "What Leaves the Factory?", chapter: 0,
     script: [
-      "This is Meridian, a fictional manufacturer. The camera points at a technician standing beside the inspection cell. The team wants to know whether someone is in Zone B.",
-      "Look at the yellow line. It marks the boundary for information leaving the factory. Both the purpose and the proposed recipient matter when we decide what can cross.",
-      "What would you let leave this factory?"
+      "In Class One, we decided what the AI was allowed to do and where it had to stop. Today, let’s ask how much information it needs to do that job.",
+      "This is Meridian, a fictional manufacturer. The camera sees a technician and an entire inspection cell. The team has one question. Is anyone in Zone B?",
+      "That yellow line beside the video marks the factory boundary. Before anything crosses it, I want to know who needs it and why."
     ]
   },
   {
     id: "agenda", title: "Follow one record.", chapter: 0,
     script: [
-      "Follow the camera record from the factory to the review table. First we’ll compare five streams and inspect one frame. Then we’ll look for other copies, compare two possible routes and work out what evidence a decision needs.",
-      "Watch what stays, what might leave and what could survive."
+      "We’ll follow one camera record from the factory floor to the review table.",
+      "We’ll look at five sources of information, pick apart a single frame and trace the copies it might leave behind. Then we’ll compare two routes and decide what evidence we need.",
+      "Watch what stays inside the factory, too. A record can stay local and still tell someone more than they need to know."
     ]
   },
   {
     id: "streams", title: "Five streams. Which ones does the task need?", chapter: 1,
     script: [
-      "Meridian inspects gears and checks for workers near the cell. It has video, LiDAR measurements, vibration readings, written maintenance notes and images of defects. A system that draws on different forms of information is multimodal.",
-      "A sensor reading can expose a machine cycle. A maintenance note can identify a supplier. Each smaller alternative still has to earn its place in the task. Let’s leave the camera question open for a moment.",
-      "Would you use the same information to inspect a gear and to detect someone in a work zone?"
+      "The camera captures video. Lidar measures where things are. Meridian also collects vibration readings, maintenance notes and images of defects. A system that combines different forms of information is called multimodal.",
+      "Look at the gear on the right. Imagine one tooth is damaged. If I crop that tooth out of the photo, I’ve made the image smaller and ruined the inspection.",
+      "For the question about Zone B, I could leave the gear out entirely. Let’s see what else the camera picked up."
     ]
   },
   {
     id: "raw", title: "What else did the camera capture?", chapter: 2,
     script: [
-      "Now we’re looking from the camera’s side. The picture is illustrative. We don’t know where Meridian would install the camera.",
-      "This original frame is raw data. It shows the technician, equipment and surrounding floor. Across a sequence you might also see when someone walks by and how the line operates. Suppose our only question is whether someone is present in Zone B.",
-      "Describe what you would keep in one sentence."
+      "Here’s the raw data, the original camera frame. We can see the worker, the equipment and the floor layout. This is an illustration. We don’t know exactly where Meridian would install the camera.",
+      "Imagine a colleague calls and asks whether anyone’s in the work zone. You could say yes. But what if that colleague monitors two zones?",
+      "Now “yes” leaves out one essential detail. Which zone are we talking about?"
     ]
   },
   {
     id: "event", title: "Could three words do the job?", chapter: 2,
     script: [
-      "Zone B occupied. The local computer could derive those three words from the footage. Computing near the source is called edge processing. The statement is an output, a result produced by the system.",
-      "The original video stays here in this proposal. Producing an event doesn’t erase the video. We still need evidence that the detector is accurate enough for this task, and the event has no permission to leave.",
-      "What can you no longer see? What could you still work out?"
+      "Zone B occupied.",
+      "A computer near the camera could turn the video into those three words. That’s edge processing. The original video stays here in this proposal. Creating the message doesn’t erase the video or authorize a transfer.",
+      "The words answer our question. Can we trust the detector? I’d test it with the zone occupied and empty, looking for missed people and false alarms. We don’t have those results yet.",
+      "Now let’s add just one detail to the message."
     ]
   },
   {
     id: "inference", title: "What can you still infer?", chapter: 2,
     script: [
-      "Imagine we also keep the time of each event. On three illustrative days, the readings are 07:58, 08:01 and 07:59. What pattern do you notice around eight o’clock?",
-      "A shift might start at about that time. That is an inference. The events alone don’t identify anyone, tell us whether the same person was there each day or establish a shift schedule.",
-      "Could you make that inference if we kept only the current state?"
+      "We’ve added the time. On three different days, we see seven fifty-eight, eight oh one, and seven fifty-nine.",
+      "You might suspect a shift starts around eight. That’s an inference. The pattern suggests a schedule, but it can’t confirm one or tell us whether the same person was there each day.",
+      "If we kept only the current state, we could still answer the original question. We’d lose that comparison across three mornings. Keeping a history needs its own justification."
     ]
   },
   {
     id: "route", title: "Where would the record go?", chapter: 3,
     script: [
-      "The raw frame stays at the factory. The local processor could produce the occupancy event. Now follow that event to the yellow gate.",
-      "Who would receive it, where would they process it and what would they use it for? No one has established the recipient or the destination. Transfer remains on hold.",
-      "If the gate stays shut, are we finished?"
+      "Follow the event toward the yellow gate. It stops on the factory side.",
+      "Meridian proposes processing the video locally. So where would the result go? If someone tells me, “It goes to the cloud,” I still need to know who would receive it, where they’d process it and what they’d use it for.",
+      "Those answers are missing, so the transfer stays on hold. Even with the gate closed, we still have to look for copies."
     ]
   },
   {
     id: "copies", title: "What might persist anyway?", chapter: 3,
     script: [
-      "Notice that the gate hasn’t moved. The area below it shows what we need to investigate. We don’t know whether any of these copies exist or where a system would store them.",
-      "A log is a record made during operation. It might include the event or its time. A support team might keep a frame for troubleshooting. A backup might hold an earlier copy.",
-      "Which record could still exist after the visible one disappears?"
+      "From this one camera, we can trace all five data layers. The frame is raw. The occupancy event is derived from it. The zone and time give it context. The message we see is the output. An operational log could record when it appeared.",
+      "The same event can be both derived data and an output. Five layers don’t mean we have five separate files.",
+      "A support team might also keep a frame. A backup could hold an earlier copy. We don’t know which of these records exist or where they’re stored."
     ]
   },
   {
     id: "access", title: "What would prove a copy is gone?", chapter: 3,
     script: [
-      "Take each item in turn. Include the original video, derived events and other outputs, operational logs and any support copies or backups.",
-      "Which roles can use each record? Include support staff. How long does each copy persist? When someone deletes a record, what disappears from each store? The answers are still unknown. An empty screen proves little about another store.",
-      "What would you ask to see after a backup restore?"
+      "For the original video, the event and every copy, I’d check three things. Who can see it, including support staff? How long does it stay there? And when someone deletes it, which copies disappear?",
+      "Imagine the vendor deletes a test record and shows me an empty screen. I’d ask them to restore a backup and search for that same record again.",
+      "If it comes back, who can still retrieve it? That’s something the empty screen can’t tell us."
     ]
   },
   {
     id: "compare", title: "What would the recipient learn?", chapter: 4,
     script: [
-      "Imagine two alternatives. A recipient of continuous video could see the person, the equipment and the layout. An event would tell them that the zone is occupied. Adding times to repeated events could expose work patterns.",
-      "Data minimization means using the least information and movement that still support the task. Could Meridian answer its question locally? If something must leave, why would the recipient need it?",
-      "Point to something the event removes and something it could still expose."
+      "On the top route, a recipient could watch the worker and see the equipment and layout. On the lower route, they’d learn that someone is in Zone B. With a series of timestamps, they might also spot a routine.",
+      "Data minimization means using and moving only the information the task actually requires.",
+      "So before I choose which version to send, I’d ask whether a local display would do the job. If it would, we may have no reason to send either one."
     ]
   },
   {
     id: "proof", title: "What changes when we name the destination?", chapter: 4,
     script: [
-      "Now give the first route a destination. For this purpose the scenario prohibits sending continuous raw worker-facing video to a general external service. More paperwork cannot authorize that use.",
-      "The second proposal keeps raw video local and considers only a justified event or count for a separate route. Its recipient is unknown. Task fit, access, retention and deletion still need proof. That route stays on hold.",
-      "Which proposal is ruled out here? Which question is still open?"
+      "Now we know the destination on the top route. For this task, Meridian’s rules prohibit sending continuous raw video of workers to a general external service. Even a convincing deletion test wouldn’t authorize that use.",
+      "The lower route is still open for review. We’d need to know who needs the event, whether it works for the task, and how they’d control access, retention and deletion.",
+      "Both routes stop here. Only the second one could move forward with new evidence."
     ]
   },
   {
     id: "boundary", title: "How would you classify the event?", chapter: 5,
     script: [
-      "Assess the event separately from the original video. Edge-only keeps this item local. Controlled cloud needs a justified remote path and verified controls. Restricted use might require review, redaction, isolation or role limits. Prohibited blocks the specified use.",
-      "Which position would you defend for this event and purpose? A proposed category gives us a claim to examine. Transfer remains on hold.",
-      "Name the one fact that would change your answer."
+      "How would we classify the event itself? Edge-only keeps it local. Controlled cloud requires a justified remote route and verified controls. Restricted use adds limits, such as a review or access for specific roles. Prohibited blocks a particular use.",
+      "If only the local team needed the event, I’d propose keeping it local. I’d still check where any support copies go.",
+      "Meridian hasn’t settled the category. A hold tells us what happens today. It isn’t a fifth category."
     ]
   },
   {
     id: "record", title: "What’s missing from the decision?", chapter: 5,
     script: [
-      "This worked entry in the Edge-vs-Cloud Telemetry Triage Matrix leaves the category open. The task is worker awareness. A local processor would produce the event, but nobody has established who could receive it.",
-      "We still need to justify the context, identify access roles and verify retention, deletion and possible copies. Reuse beyond this purpose is off limits. No one has been named to verify the controls.",
-      "Who would own this check, and what would they need from the vendor?"
+      "Here’s what we can put in the telemetry matrix today. The purpose is worker awareness. The video would stay local. The event’s category is open, its transfer is on hold, and reuse for another purpose is off limits.",
+      "Notice the missing owner. Who would receive the event? And who at Meridian would verify that the safeguards work? Those are two different jobs.",
+      "Let’s put ourselves in the reviewer’s seat. What would we ask the vendor to show us?"
     ]
   },
   {
     id: "defend", title: "What would you ask the vendor to show you?", chapter: 5,
     script: [
-      "Could a support log keep a camera frame after deletion? What evidence would settle it? Ask the vendor to show what the log stores, who can read it and what happens to each copy after deletion.",
-      "State your decision, name a risk, connect a safeguard to that risk and say what would prove the safeguard works. In your company work, carry the use case from Lesson 1 into your own telemetry matrix.",
-      "Bring one unresolved decision into Slide 16. Then apply the same reasoning to the other streams."
+      "I’d keep the video local and hold the event transfer. A support log could still contain a picture of the worker after the original was deleted.",
+      "I’d keep frames out of routine logs and limit access to named roles. Then I’d ask the vendor to show me a test entry, who can read it, and whether the image comes back after deletion and a backup restore.",
+      "Who at Meridian will verify that result? That’s the open question I’d take back to slide sixteen.",
+      "As we compare the routes, think about your Class One use case. What would leave, what could someone infer, and what might survive deletion?"
     ]
   }
 ];

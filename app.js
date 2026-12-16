@@ -1,4 +1,4 @@
-import { slides } from "./scene-data.js?v=22";
+import { slides } from "./scene-data.js?v=23";
 import { compose } from "./stages.js?v=22";
 import { enter, finish } from "./motion.js?v=22";
 import { livingFactory } from "./living.js?v=22";
@@ -16,12 +16,31 @@ const pages = new Map();
 const factory = livingFactory(main, reduced);
 const models = exhibits(reduced);
 let index = 0;
-let channel;
+// Keep the audience in charge. Only slide identity and coordination data cross tabs.
+const protocol = "meridian-c02-notes-v2:" + new URL(".", location.href).pathname;
+const nonce = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), n=>n.toString(16).padStart(8,"0")).join("");
+const instance = nonce();
+// A reload keeps its reader. A new presentation starts its own session.
+const fresh = performance.getEntriesByType("navigation")[0]?.type === "navigate";
+const session = (!fresh && history.state?.meridianSession) || nonce();
+try { history.replaceState({...history.state, meridianSession:session},""); } catch {}
+const notesLink = $("open-notes");
+const notesURL = new URL(notesLink.href);
+notesURL.searchParams.set("session", session);
+notesLink.target = "meridianNotes" + session;
+let channel, seq = 0;
+function tellReader() {
+  try { channel?.postMessage({session,instance,seq:++seq,id:slides[index].id}); } catch {}
+}
 try {
-  channel = new BroadcastChannel("meridian-class2-story-v3");
-  channel.onmessage = ({data}) => { if (data?.request) tellReader(); };
-} catch { /* The separate, printable guide also works without synchronization. */ }
-function tellReader() { channel?.postMessage({id: slides[index].id}); }
+  channel = new BroadcastChannel(protocol);
+  channel.onmessage = ({data}) => {
+    if (data?.request === true && (!data.session || data.session === session)) tellReader();
+  };
+} catch { /* Reader includes manual navigation and print. */ }
+window.addEventListener("pagehide",()=>{
+  try { channel?.postMessage({session,instance,bye:true}); } catch {}
+});
 
 // Compose the destination and its neighbors only. Adjacent art decodes ahead
 // of a press. The current frame is usable even if a request has not completed.
@@ -75,6 +94,9 @@ function display(i, initial=false) {
   const destination = prepare(i);
   index = i;
   const { id,title,chapter } = slides[i];
+  // Start with the right passage even before the first cross-tab reply.
+  notesURL.searchParams.set("slide", id);
+  notesLink.href = notesURL.href;
   const focus = document.activeElement;
   main.dataset.page = id;
   previous.disabled = i===0;
