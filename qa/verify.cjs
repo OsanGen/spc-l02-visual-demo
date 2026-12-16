@@ -13,7 +13,7 @@ const errors = [];
 const slide = ".slide:visible";
 // WebKit reports native MP4 range requests as "other".
 const isFilm = request => request.resourceType() === "media" ||
-  /\/meridian-(intro|cycle)\.mp4$/.test(new URL(request.url()).pathname);
+  /\.mp4$/.test(new URL(request.url()).pathname);
 
 // Check the meaning in the projected content, without consulting scripts or hidden descriptions.
 const evidence = {
@@ -67,7 +67,7 @@ async function at(page, id) {
   assert.equal(await page.locator("#next").isDisabled(), index === order.length - 1, id);
   if (index > 0) {
     assert.equal(await page.locator("#lesson-main").getAttribute("data-factory"), "off", id);
-    assert.ok(await page.locator("video").evaluateAll(videos => videos.every(v => v.paused && !v.getClientRects().length)),
+    assert.ok(await page.locator(".cover video, .slide[hidden] video").evaluateAll(videos => videos.every(v => v.paused && !v.getClientRects().length)),
       id + " must hide and pause the factory");
   }
 }
@@ -98,6 +98,8 @@ function inspectFrame() {
   for (const el of current.querySelectorAll("*")) {
     if (getComputedStyle(el).cursor === "pointer" && shown(el)) issues.push("Clickable-looking artwork " + el.tagName);
   }
+  if ([...current.querySelectorAll("video")].some(v => !v.muted || v.controls || !v.playsInline || !v.inert)) issues.push("Unexpected media behavior");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches && (current.querySelector(".exhibit video") || document.getAnimations().some(a => a.playState==="running"))) issues.push("Motion under reduced preference");
   if (current.classList.contains("cover") && matchMedia("(prefers-reduced-motion: reduce)").matches) {
     if (document.querySelector("#lesson-main").dataset.factory !== "still" ||
         [...document.querySelectorAll("video")].some(v => !v.paused)) issues.push("Playing under reduced motion");
@@ -149,8 +151,7 @@ function inspectFrame() {
     chart: Boolean(axis), gate: gate && box(gate), cell: pair && box(pair),
     lanes: [...current.querySelectorAll("[data-lane] .sample")].map(box),
     moving: document.getAnimations().some(a => a.playState === "running" && a.effect.getTiming().duration > 10 &&
-      !(document.querySelector("#lesson-main").dataset.factory === "loop" &&
-        a.effect.getTiming().iterations === Infinity && a.effect.target.closest(".cover"))),
+      !(a.effect.getTiming().iterations === Infinity && ["optical-reflection","metal-reflection"].includes(a.animationName))),
     issues
   };
 }
@@ -196,7 +197,9 @@ async function settle(page, id) {
           }
         }
       }
-      idle = document.getAnimations().some(a => a.playState === "running" || a.pending) ? 0 : idle + 1;
+      idle = document.getAnimations().some(a =>
+        !["optical-reflection","metal-reflection"].includes(a.animationName) &&
+        (a.playState === "running" || a.pending)) ? 0 : idle + 1;
       if (performance.now() - start > 6000) throw new Error("Unsettled animation at " + id);
     }
     return { frames, gap };
@@ -229,6 +232,13 @@ async function walkthrough(context) {
     await at(page, id);
     await settle(page, id);
     if (id === "cover") await page.evaluate(() => document.fonts.ready);
+    if (id !== "cover") {
+      await page.waitForFunction(() => [...document.querySelectorAll(".slide:not([hidden]) [data-model]")].every(host => {
+        if (host.dataset.model === "observe") return host.dataset.state === "still";
+        const film = host.querySelector("video.showing");
+        return host.dataset.state === "loop" && film && film.loop && !film.paused && film.videoWidth && film.currentTime > 0;
+      }),null,{timeout:8000});
+    }
     const frame = await rest(page, id);
     normal.set(id, frame);
     if (id === "copies") {
@@ -466,7 +476,7 @@ async function slowAssets(context) {
     if (request.resourceType() === "font") {
       held++;
       await pending;
-    } else if (request.resourceType() === "image" && new URL(request.url()).pathname.endsWith("/osan-inspection.webp")) {
+    } else if (request.resourceType() === "image" && new URL(request.url()).pathname.endsWith("/models/cell.webp")) {
       image = request.url();
       await route.fulfill({ contentType:"image/webp", body:"invalid webp" });
       return;

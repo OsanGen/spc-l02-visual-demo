@@ -1,0 +1,151 @@
+/* Each still and its matching on-stage film share a single reference box. */
+.exhibit {
+  display:block; width:100%; aspect-ratio:3 / 2; min-width:0;
+  position:relative; pointer-events:none; isolation:isolate;
+}
+.exhibit > .art,.exhibit video {
+  display:block; position:absolute; inset:0; width:100%; height:100%;
+  margin:0; object-fit:contain; filter:none; pointer-events:none; border-radius:inherit;
+}
+.exhibit video { opacity:0; }
+.exhibit video.showing,
+.exhibit[data-state=ready] video[poster] { opacity:1; }
+.exhibit:has(.missing) video { opacity:0; }
+.exhibit.frame { aspect-ratio:16/9; overflow:hidden; }
+.exhibit .fallback { z-index:2; }
+.exhibit video::-webkit-media-controls { display:none !important; }
+.stations .exhibit { align-self:center; }
+.mini-route .icon { width:29%; bottom:0; }
+.bench .object::before,.bench .object::after { z-index:1; pointer-events:none; }
+.stations .object,.bench .object { min-width:0; }
+.bench .exhibit { flex:none; }
+.compact .derive .edge-unit .exhibit { height:93px; }
+.compact .derive .edge-unit .art { height:100%; }
+.tray .exhibit { aspect-ratio:3; }
+.checks .exhibit { height:209px; margin-bottom:21px; }
+.compact .checks .exhibit { height:96px; margin:0; }
+.wide .checks .exhibit { height:141px; margin-bottom:8px; }
+.positions .exhibit { height:168px; margin-bottom:22px; }
+.compact .positions .exhibit { height:88px; margin:0; }
+.wide .positions .exhibit { height:133px; margin-bottom:12px; }
+.closing-art .exhibit { transform-origin:50% 30%; }
+
+/* Observation optics and evidence brackets. The frame stays physically fixed. */
+.capture .frame { box-shadow:0 4px 10px #10233413; }
+.optic {
+  position:absolute; inset:0; overflow:hidden; border-radius:14px;
+  pointer-events:none; box-shadow:inset 0 0 0 1px #1d3f5622,inset 0 3px 18px #263a4c16;
+}
+.optic::before,.cluster::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(108deg,transparent 32%,#fff1 40%,#ffffff35 43%,transparent 43.3%,#fff1 46%,transparent 47%);
+  transform:translateX(-100%);
+}
+
+.derive .frame { filter:none; }
+.output .event-label .icon {
+  box-shadow:inset 0 2px 3px #fff9, inset 0 -3px 3px #114c2e17, 0 3px 0 #a7d6c0;
+}
+
+/* Glass time strips. The true scale is always the width of the unpadded rail. */
+.rail {
+  height:34px; border-radius:6px; isolation:isolate;
+  background:
+    linear-gradient(180deg,#fff9,transparent 43%,#aad3e620),
+    repeating-linear-gradient(to right,#879da988 0 1px,transparent 1px 5%) 0 100%/100% 23% no-repeat,
+    repeating-linear-gradient(to right,#53697e99 0 1.5px,transparent 1.5px 25%) 0 100%/100% 43% no-repeat,
+    #d8edfa52;
+  box-shadow:0 1px 0 1px #91a7b985,0 4px 0 #c5d4df80,0 9px 10px #61758b17,inset 0 2px 5px #fff9;
+}
+.rail::before { content:""; position:absolute; left:0; right:0; height:1px; background:#566d7db5; top:50%; }
+.rail i {
+  width:23px; height:23px; border:2px solid #1d5146;
+  background:radial-gradient(circle at 34% 24%,#fff 0 6%,#c2fbe1 13%,#6de4b7 38%,#389b7a 72%,#275d51);
+  box-shadow:0 0 0 2px white,0 0 0 3px #789791,0 6px 6px #465e563d;
+}
+.cluster {
+  overflow:hidden; background:linear-gradient(90deg,#f3c6385e,#ffeb9759 10%,#ffec9c6b 90%,#f7da7369);
+  box-shadow:inset 0 0 0 1px #dab84f91, inset 3px 2px 0 #fff6, 0 3px 5px #75572a12;
+}
+.cluster::after { background:linear-gradient(105deg,transparent 15%,#ffffff91 40%,transparent 43%,#fff7 47%,transparent 52%); }
+.cluster::before { border-left-color:#876800; }
+.day b { font-weight:650; letter-spacing:-.03em; }
+.compact .rail { height:26px; }
+.compact .rail i { border-width:1.5px; }
+
+/* Only the local side of the boundary can contain the record marker. */
+:is(.outbound,.route-scene,.derive,.lane,.debate,.entry,.final-hold) .gate {
+  position:relative; isolation:isolate; border:1.6px solid #72571c;
+  background:linear-gradient(90deg,#f4c859,#fff8d6 31%,#ffe99b 55%,#f3bf3a 95%);
+  box-shadow:2px 1px 0 #c7af79,4px 3px 6px #614f2929;
+}
+:is(.route-scene,.lane,.derive) .gate::before,
+:is(.route-scene,.lane,.derive) .gate::after {
+  content:""; position:absolute; left:-5px; right:-5px; height:10px;
+  border-radius:3px; border:1px solid #51606b;
+  background:linear-gradient(90deg,#909da6,#fff 33%,#cbd1d4 55%,#88949d);
+  box-shadow:0 2px 2px #293d4b2b;
+}
+:is(.route-scene,.lane,.derive) .gate::before { top:-4px; }
+:is(.route-scene,.lane,.derive) .gate::after { bottom:-4px; }
+.outbound .track { height:20px; }
+.outbound .track::before {
+  top:8px; height:4px; border-radius:4px; background:linear-gradient(#475e70,#bdccd5);
+}
+.outbound .track i {
+  top:1px; height:18px; width:18px; border:2px solid #183e38;
+  background:radial-gradient(circle at 30% 22%,#fff,#b5f8da 14%,#48b390 42%,#225945);
+}
+.proof .lane:first-child .gate { border-color:#1d2a36; }
+.proof .gate .sleeve {
+  background:repeating-linear-gradient(135deg,#ffe293 0 9px,#323941 9px 18px);
+  position:absolute; inset:3px -3px; border:1px solid #52492e; border-radius:3px;
+  box-shadow:inset 2px 0 1px #ffffff64, inset -2px 0 1px #26281250, 1px 2px 3px #1f263822;
+}
+.proof .gate .sleeve::after {
+  content:""; position:absolute; inset:auto -3px -3px; height:8px; border:1px solid #373f46;
+  border-radius:2px; background:linear-gradient(#fbfdff,#8996a1 60%,#c4cdd2);
+}
+.proof .lane:first-child .gate::before,.proof .lane:first-child .gate::after { border-color:#332e33; }
+.lane .frame { box-shadow:0 1px 5px #21364a24; }
+.time-echo {
+  position:absolute; left:2px; width:213px; height:17px; bottom:-29px;
+  background:linear-gradient(#90a89e 0 0) center/100% 1px no-repeat,
+    repeating-linear-gradient(90deg,#90a89e91 0 1px,transparent 1px 5%) center/100% 6px no-repeat;
+}
+.time-echo i { position:absolute; top:50%; left:40%; transform:translate(-50%,-50%); width:9px; height:9px; border-radius:50%; background:#91dbbc; border:1.5px solid #225945; }
+.time-echo i:nth-child(2) { left:55%; }
+.time-echo i:nth-child(3) { left:45%; }
+.compact .time-echo { bottom:-18px; width:139px; }
+.compact .time-echo i { width:6px; height:6px; }
+
+/* An actual sheet to assemble and carry onto the reviewers' desk. */
+.entry dl {
+  position:relative; background:linear-gradient(90deg,#f4f8fa,#fff 36%);
+  border-block:1px solid #aab6c0; box-shadow:0 3px 0 #edf0f4,0 4px 0 #b8c2cd,0 7px 0 #eff2f4,0 8px 0 #c5cdd3,0 14px 18px #2337460c;
+}
+.entry dl>div { padding-inline:14px; grid-template-columns:338px 1fr; position:relative; }
+.entry dl>div::before {
+  content:""; position:absolute; inset:5px auto 5px 0; width:5px; border-radius:0 2px 2px 0; background:#99d3f9;
+}
+.entry dl>div:nth-child(2)::before { background:#9bdac4; }
+.entry dl>div:nth-child(3)::before { background:#f7d75e; }
+.entry dl>div:nth-child(4)::before { background:#f4bacc; }
+.entry dl>div:last-child::before { background:#a1adb7; }
+.entry dt .icon { box-shadow:inset 0 2px 2px #fffb,0 2px 0 #2f57692e; }
+.entry dl::before {
+  content:""; position:absolute; height:7px; top:-8px; right:0; width:19%;
+  background:linear-gradient(90deg,#c0c6cb,#f6fbff 44%,#a5afb7 62%,#d3dade);
+  background-size:200% 100%; border-radius:5px 5px 0 0; border:1px solid #939fa8;
+}
+.compact .entry dl>div { padding:8px 5px 8px 12px; }
+.compact .entry dl::before { height:4px; top:-5px; }
+.wide .entry dl>div { padding-inline:12px; }
+#transition .entry { transform-origin:50% 50%; pointer-events:none; }
+@keyframes optical-reflection { 0%,26% { transform:translateX(-100%); } 66%,100% { transform:translateX(100%); } }
+@keyframes metal-reflection { from { background-position:0% 0; } to { background-position:100% 0; } }
+@media (prefers-reduced-motion:no-preference) {
+  .raw .optic::before { animation:optical-reflection 18s 2.5s linear infinite; }
+  .cluster::after { animation:optical-reflection 16s 1.6s linear infinite; }
+  .record .entry dl::before { animation:metal-reflection 10s ease-in-out infinite alternate; }
+}

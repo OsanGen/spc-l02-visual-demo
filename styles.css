@@ -87,15 +87,15 @@ mark::before { content:""; position:absolute; z-index:-1; inset:60% -.04em 1% -.
 .prompt { position:absolute; left:64px; bottom:58px; font-size:30px; font-weight:600; letter-spacing:-.03em; gap:18px; }
 .prompt::before { content:""; width:6px; height:1.14em; border-radius:2px; flex:none; background:#d3af3a; }
 
-/* 04. All annotations are registered to the actual 1672 × 941 frame. */
-.capture { position:absolute; top:208px; left:64px; width:750px; aspect-ratio:1672/941; }
-.frame { border-radius:14px; aspect-ratio:1672/941; }
+/* 04. Leaders and labels register to the elevated still at the end of the shot. */
+.capture { position:absolute; top:208px; left:64px; width:750px; aspect-ratio:16/9; }
+.frame { border-radius:14px; aspect-ratio:16/9; }
 .leaders { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:white; stroke-width:5; filter:drop-shadow(0 2px 3px #000b); }
 .leaders circle { fill:var(--ink); }
 .label { position:absolute; color:var(--ink); background:white; border-radius:6px; padding:.3em .63em; font-size:21px; font-weight:650; transform:translateY(-50%); box-shadow:0 2px 7px #20242b24; }
 .equipment { left:4%; top:17%; }
-.worker { left:68%; top:29.2%; }
-.floor { left:41%; top:78.6%; }
+.worker { left:76%; top:14%; }
+.floor { left:37%; top:78.6%; }
 .predict { position:absolute; top:240px; left:870px; width:347px; font-size:30px; line-height:1.29; color:var(--muted); letter-spacing:-.03em; }
 .predict .eyebrow { letter-spacing:.11em; color:var(--blue); margin-bottom:16px; }
 .ask { font:650 36px/1.2 Sora,Arial,sans-serif; letter-spacing:-.045em; color:var(--ink); }
@@ -160,8 +160,6 @@ mark::before { content:""; position:absolute; z-index:-1; inset:60% -.04em 1% -.
 .review { position:absolute; top:428px; left:64px; right:64px; bottom:31px; }
 .tray { position:absolute; left:74px; top:0; width:618px; aspect-ratio:3; overflow:hidden; }
 .tray .art { height:100%; }
-.fascia { position:absolute; inset:0; transform:translateY(-102%); background:linear-gradient(175deg,#fff,#e4e5e5 86%,#c2c5c9); border-bottom:5px solid #a5a8aa; border-radius:11px; display:grid; place-items:center; }
-.fascia i { width:25%; height:22px; border-radius:8px; background:linear-gradient(#959a9e,#fff 30%,#aaacad 78%,#67676a); box-shadow:0 7px 6px #0003; }
 .specimens { position:absolute; top:206px; left:74px; width:618px; display:grid; grid-template-columns:repeat(3,1fr); text-align:center; }
 .specimens>div { font-size:21px; }
 .specimens span { display:block; color:var(--muted); font-size:19px; margin-top:2px; }
@@ -202,15 +200,15 @@ mark::before { content:""; position:absolute; z-index:-1; inset:60% -.04em 1% -.
 .stations .object img { height:100%; }
 .sequence { margin:30px 0 20px; display:flex; align-items:center; gap:14px; }
 .sequence span { border-radius:11px; min-width:58px; height:38px; display:grid; place-items:center; font:650 21px Sora,Arial,sans-serif; background:var(--sky); }
-.stations li:nth-child(2) span { background:var(--mint); }
-.stations li:nth-child(3) span { background:var(--butter); }
-.stations li:nth-child(4) span { background:var(--blush); }
-.stations li:first-child span { border:2px solid; }
+.stations li:nth-child(2) .sequence span { background:var(--mint); }
+.stations li:nth-child(3) .sequence span { background:var(--butter); }
+.stations li:nth-child(4) .sequence span { background:var(--blush); }
+.stations li:first-child .sequence span { border:2px solid; }
 .sequence i { position:relative; height:2px; background:var(--line); flex:1; }
 .sequence i::after { content:""; position:absolute; height:11px; width:11px; right:0; top:-5.5px; border:solid var(--muted); border-width:2px 2px 0 0; transform:rotate(45deg); }
 .stations strong { display:block; font:650 28px/1.17 Sora,Arial,sans-serif; letter-spacing:-.036em; text-wrap:balance; }
 .mini-route { position:relative; margin:auto; width:86%; height:87%; }
-.stations .mini-route .frame { position:absolute; top:2%; height:auto; left:0; width:73%; border-radius:6px; }
+.stations .mini-route .frame { position:absolute; top:2%; height:auto; left:0; width:76%; border-radius:6px; }
 .mini-route .icon { position:absolute; bottom:1%; left:0; width:32%; height:auto; padding:5%; }
 .mini-route .gate { position:absolute; right:0; top:0; bottom:0; width:5%; }
 .mini-route::before,.mini-route::after { content:""; position:absolute; height:2px; background:var(--line); right:10%; bottom:22%; width:55%; }
@@ -241,16 +239,12 @@ mark::before { content:""; position:absolute; z-index:-1; inset:60% -.04em 1% -.
 
 /* 09 and 12 use the class agenda's miniature baseline without a sequence arrow. */
 .checks,.positions { position:absolute; left:64px; right:64px; top:209px; display:grid; grid-template-columns:repeat(3,1fr); gap:52px; }
-.checks img { height:209px; margin-bottom:21px; }
 .checks figure,.positions figure { position:relative; }
 .checks figcaption,.positions figcaption { text-align:center; }
 .checks p,.positions p { margin-top:11px; color:var(--muted); font-size:24px; line-height:1.3; text-wrap:balance; letter-spacing:-.018em; }
 .scope,.debate,.handoff { position:absolute; left:64px; right:64px; bottom:50px; padding-top:23px; border-top:1px solid #bbc4cf; font-size:23px; }
 .positions { grid-template-columns:repeat(4,1fr); gap:25px; left:47px; right:47px; top:225px; }
-.model { width:100%; aspect-ratio:2; position:relative; overflow:hidden; margin:0 auto 30px; }
-.model img { width:200%; max-width:none; position:absolute; }
-.m1 img,.m3 img { right:0; }
-.m2 img,.m3 img { bottom:0; }
+.model { margin:0 auto 30px; }
 .positions h2 { font-size:28px; }
 .positions p { font-size:22px; }
 .debate,.handoff { display:flex; align-items:center; justify-content:space-between; }
@@ -273,7 +267,6 @@ mark::before { content:""; position:absolute; z-index:-1; inset:60% -.04em 1% -.
 .verdict strong { display:flex; gap:11px; align-items:center; font-size:25px; letter-spacing:-.025em; }
 .verdict p:only-child { margin:0; font-size:28px; color:var(--ink); font-weight:600; text-wrap:balance; }
 .proof .prompt { font-size:26px; }
-.proof .lane:first-child .gate { background:repeating-linear-gradient(135deg,var(--butter) 0 8px,var(--ink) 8px 12px); }
 
 /* The proposal and the handoff. */
 .entry { position:absolute; left:64px; right:64px; top:207px; }

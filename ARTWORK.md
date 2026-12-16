@@ -21,9 +21,26 @@ The inspection cell, articulated arm, rotating workpiece and technician are orig
 
 Both films are 1536 × 1024. The optical overlays in `stages.js` use the same 3:2 aspect ratio. The lens center is at (900, 118) on a 1152 × 768 canvas. The thumbnail samples the fictional rendered scene once. The browser never accesses a device camera. The gate, labels and title remain native page elements. Keep the four assets synchronized when changing the camera.
 
-## New illustrations
+## Slides 02–14
 
-The built-in image generation tool produced three illustrations using the industrial artwork as a reference. The runtime uses WebP versions and draws the course labels, status and movement separately. These are illustrative views of the fictional case. The tray represents items to investigate. Its presence does not establish that any such copies exist.
+The current runtime uses original 3D renders in `assets/models/`. The physical miniatures share the cover’s studio lighting and materials. The review display uses a second camera to render the robot and the gear. The illustrative upper camera view comes from the same 3D cell used for the cover, with floor tiles and an elevated camera angle.
+
+| Files under `assets/models/` | Purpose |
+| --- | --- |
+| `cell`, `briefing` | Small renders of the original factory and review station |
+| `lens`, `lidar`, `vibration`, `notes`, `defects` | Working sensor bench |
+| `observe`, `footage` | One-time observation and continuous footage from the same camera |
+| `edge-open`, `edge` | Local computer reveal and working model |
+| `drawer-open`, `drawer` | Conceptual review drawer opening and open view |
+| `access`, `retention`, `deletion` | Three evidence questions |
+| `local`, `cloud`, `restricted`, `ban` | Four possible positions with equal visual weight |
+| `table` | Review station and engineers |
+
+Every MP4 is silent and paired with a WebP. The `observe` poster is the last frame of the observation and also appears on slide 05. The processor and drawer use a separate first-frame poster during each reveal. Their resting views use the corresponding loop posters. Never replay the short reveals continuously. Time and decision graphics on 06 and 13 use native type and CSS to preserve legibility. Only reflections repeat.
+
+## Earlier reference illustrations
+
+The built-in image generation tool produced three illustrations using the industrial artwork as a reference. The WebP illustrations are retained as source references. The current models replace them on the animated slides. These are illustrative views of the fictional case. The tray represents items to investigate. Its presence does not establish that any such copies exist.
 
 The following are the original generation prompts.
 

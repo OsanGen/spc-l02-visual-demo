@@ -1,4 +1,4 @@
-import { cards, categories, fullRecord, slides } from "./scene-data.js?v=21";
+import { cards, categories, fullRecord, slides } from "./scene-data.js?v=22";
 
 const find = id => document.getElementById(id);
 function append(parent, tag, value, style) {

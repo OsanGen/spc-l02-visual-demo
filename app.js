@@ -1,7 +1,8 @@
-import { slides } from "./scene-data.js?v=21";
-import { compose } from "./stages.js?v=21";
-import { enter, finish } from "./motion.js?v=21";
-import { livingFactory } from "./living.js?v=21";
+import { slides } from "./scene-data.js?v=22";
+import { compose } from "./stages.js?v=22";
+import { enter, finish } from "./motion.js?v=22";
+import { livingFactory } from "./living.js?v=22";
+import { exhibits } from "./exhibits.js?v=22";
 
 const $ = id => document.getElementById(id);
 const main = $("lesson-main");
@@ -13,6 +14,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const chapters = ["Factory streams", "Camera record", "Possible copies", "Compare the routes", "Decision record"];
 const pages = new Map();
 const factory = livingFactory(main, reduced);
+const models = exhibits(reduced);
 let index = 0;
 let channel;
 try {
@@ -29,6 +31,7 @@ function prepare(i) {
     const page = document.createElement("section");
     page.className = "slide " + slides[i].id;
     page.hidden = true;
+    page.dataset.stop = slides[i].id;
     page.setAttribute("aria-labelledby", slides[i].id + "-title");
     page.innerHTML = compose(slides[i]);
     viewport.append(page);
@@ -49,6 +52,7 @@ main.addEventListener("error", ({target}) => {
 
 function fit() {
   finish();
+  models.settle();
   const w = main.clientWidth, h = main.clientHeight;
   const compact = w/h < 1.08;
   const width = compact ? 420 : 1280;
@@ -83,9 +87,9 @@ function display(i, initial=false) {
   $("announcement").textContent = position + ". " + title;
   tellReader();
   destination.hidden = false;
-  if (i !== 0 && forward && !reduced.matches && !interrupted && !document.hidden) {
-    enter(outgoing,destination,id,paper);
-  }
+  const animate = i !== 0 && forward && !reduced.matches && !interrupted && !document.hidden;
+  if (animate) enter(outgoing,destination,id,paper);
+  models.show(destination,animate);
   if (i === 0) factory.show(destination, initial);
   else if (outgoing?.classList.contains("cover")) factory.leave();
   if (outgoing) outgoing.hidden = true;

@@ -52,7 +52,6 @@
 .compact .predict .ask { margin-top:20px; font-size:26px; }
 
 .compact .derive { left:22px; right:22px; top:194px; height:295px; grid-template-columns:165px 46px 165px; align-items:start; }
-.compact .derive .edge-unit img { height:93px; }
 .compact .derive figcaption,.compact .derive .edge-unit figcaption { top:104px; font-size:17px; }
 .compact .local-link { margin-top:34px; font-size:25px; }
 .compact .local-link::before { width:13px; height:2px; }
@@ -104,7 +103,6 @@
 
 .compact .checks,.compact .positions { display:block; left:20px; right:20px; top:166px; }
 .compact .checks figure,.compact .positions figure { display:grid; grid-template-columns:132px 1fr; gap:13px; align-items:center; height:136px; }
-.compact .checks img { height:96px; margin:0; }
 .compact .checks figcaption,.compact .positions figcaption { text-align:left; }
 .compact .checks p,.compact .positions p { font-size:18px; margin-top:7px; text-wrap:pretty; }
 .compact .scope,.compact .debate,.compact .handoff { left:22px; right:22px; bottom:28px; font-size:18px; padding-top:17px; }
@@ -197,7 +195,6 @@
 .wide .specimens { top:170px; left:94px; width:543px; }
 .wide .specimens span { font-size:21px; }
 .wide .checks,.wide .positions { top:138px; }
-.wide .checks img { height:141px; margin-bottom:8px; }
 .wide .checks h2 { font-size:30px; }
 .wide .checks p { margin-top:6px; }
 .wide .positions p { font-size:23px; }

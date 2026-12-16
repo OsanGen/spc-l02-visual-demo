@@ -14,8 +14,16 @@ function icon(key) {
   return `<svg class="icon ${key}" viewBox="0 0 24 24" aria-hidden="true">${glyphs[key]}</svg>`;
 }
 const art = (key,alt,cls="") => `<img class="art ${cls}" src="assets/${key}.webp" alt="${alt}" draggable="false">`;
-const frame = () => art("zone-b","Illustrative camera view of the operator at the gear inspection console","frame");
-const machine = () => art("osan-inspection","Technician at Meridian’s robotic inspection cell","machine");
+// Every animated exhibit has a complete, dimensionally identical still.
+// Clips are mounted only on the current stop by exhibits.js.
+function exhibit(key,alt,cls="",entrance="") {
+  const opening = entrance ? ` data-entrance="${entrance}"` : "";
+  return `<span class="exhibit ${cls}" data-model="${key}"${opening}>${art("models/"+key,alt)}</span>`;
+}
+const cameraAlt = "Illustrative camera view of the operator at the gear inspection console";
+const frame = () => exhibit("footage",cameraAlt,"frame");
+const machine = () => exhibit("cell","Technician at Meridian’s robotic inspection cell","machine");
+const edge = (open=false) => exhibit("edge","Local computer with processor and cooling fan","edge",open?"edge-open":"");
 const event = () => `<span class="event-label">${icon("event")}<span class="phrase"><span>Zone B&nbsp;</span><span>occupied</span></span></span>`;
 const hold = () => `<span class="hold">${icon("lock")}Transfer held</span>`;
 const gate = '<i class="gate" aria-hidden="true"></i>';
@@ -23,11 +31,12 @@ const prompt = (message) => `<p class="prompt">${message}</p>`;
 
 function raw() {
   return `<figure class="capture">
-    ${frame()}
+    ${exhibit("observe",cameraAlt,"frame","observe")}
+    <i class="optic" aria-hidden="true"></i>
     <svg class="leaders" viewBox="0 0 1672 941" aria-hidden="true">
-      <g><path d="M380 299L298 161H214"/><circle cx="380" cy="299" r="11"/></g>
-      <g><path d="M1437 418L1340 275H1240"/><circle cx="1437" cy="418" r="11"/></g>
-      <g><path d="M1230 809L1004 740H894"/><circle cx="1230" cy="809" r="11"/></g>
+      <g><path d="M490 288L373 161H214"/><circle cx="490" cy="288" r="11"/></g>
+      <g><path d="M1377 540L1470 412V132H1358"/><circle cx="1377" cy="540" r="11"/></g>
+      <g><path d="M877 904L812 740H764"/><circle cx="877" cy="904" r="11"/></g>
     </svg>
     <span class="label equipment">Equipment</span><span class="label worker">Worker</span>
     <span class="label floor">Floor layout</span>
@@ -42,9 +51,9 @@ function raw() {
 
 function derive() {
   return `<div class="derive">
-    <figure>${frame()}<figcaption>${icon("video")}Raw video</figcaption></figure>
+    <figure>${art("models/observe",cameraAlt,"frame")}<figcaption>${icon("video")}Raw video</figcaption></figure>
     <div class="local-link">${icon("arrow")}</div>
-    <figure class="edge-unit">${art("osan-edge","Camera and local edge computer")}<figcaption>Derive occupancy</figcaption></figure>
+    <figure class="edge-unit">${edge(true)}<figcaption>Derive occupancy</figcaption></figure>
     <div class="local-link output-link">${icon("arrow")}</div>
     <div class="output">${event()}<span>Derived event</span></div>
     ${gate}
@@ -72,7 +81,7 @@ function inference() {
 
 function pathReview(copies) {
   return `<div class="route-scene">
-    <div class="factory-pair">${machine()}${art("osan-edge","Local processor","edge")}
+    <div class="factory-pair">${machine()}${edge()}
       <strong>Raw video stays local</strong></div>
     <div class="outbound">${event()}
       <div class="track"><i data-payload></i></div>
@@ -83,8 +92,7 @@ function pathReview(copies) {
   </div>
   <div class="seam"></div>${copies ? `<div class="review">
     <div class="tray">
-      ${art("review-tray","A conceptual review tray with examples of a log, a support copy and a backup")}
-      <div class="fascia" aria-hidden="true"><i></i></div>
+      ${exhibit("drawer","A conceptual review tray with examples of a log, a support copy and a backup","","drawer-open")}
     </div>
     <div class="review-copy">
       <p class="eyebrow">Review scope</p><h2>Possible copies</h2>
@@ -145,10 +153,10 @@ export function compose({id,title}) {
 function agenda() {
   const stations = [
     [machine(),"Find the streams"],
-    [art("camera","Inspection camera","lens"),"Inspect the frame"],
-    [art("cutaway","Cutaway of a local processing unit","section-art"),"Trace the copies"],
+    [exhibit("lens","Inspection camera","lens"),"Inspect the frame"],
+    [edge(),"Trace the copies"],
     [`<div class="mini-route">${frame()}${icon("event")}${gate}</div>`,"Compare the routes"],
-    [art("osan-review","Two engineers at a review display"),"Defend the decision"]
+    [exhibit("briefing","Two engineers at a review display"),"Defend the decision"]
   ];
   return `<ol class="stations">${stations.map(([picture,text],i) =>
     `<li><div class="object">${picture}</div><div class="sequence"><span>0${i+1}</span>${i<4?'<i></i>':""}</div>
@@ -157,34 +165,34 @@ function agenda() {
 
 function streams() {
   const examples = [
-    ["camera","Camera","People and layout","What would you keep?"],
+    ["lens","Camera","People and layout","What would you keep?"],
     ["lidar","LiDAR","Positions and routes","Zone count"],
     ["vibration","Vibration","Machine cycles","Health indicator"],
     ["notes","Maintenance notes","Names and failures","Reviewed, redacted extract"],
     ["defects","Defect images","Product and batch details","Essential crop and metadata"]
   ];
   return `<div class="bench">${examples.map(([image,name,exposure,proposal]) =>
-    `<figure><div class="object">${art(image,name,image==="camera"?"lens":"")}</div>
+    `<figure><div class="object">${exhibit(image,name,image==="lens"?"lens":"")}</div>
     <figcaption><h2>${name}</h2><p>${exposure}</p><p>${proposal}</p></figcaption></figure>`).join("")}
     <div class="row-titles"><span>Could reveal</span><span>Smaller proposal</span></div></div>`;
 }
 
 function access() {
   const checks = [
-    ["lock","Access","Who can see it, including support staff?"],
-    ["storage","Retention","How long does each record remain?"],
-    ["dossier","Deletion","Which copies does deletion cover?"]
+    ["access","Access","Who can see it, including support staff?"],
+    ["retention","Retention","How long does each record remain?"],
+    ["deletion","Deletion","Which copies does deletion cover?"]
   ];
   return `<div class="checks">${checks.map(([image,label,q])=>
-    `<figure>${art(image,label)}<figcaption><h2>${label}</h2><p>${q}</p></figcaption></figure>`).join("")}</div>
+    `<figure>${exhibit(image,label)}<figcaption><h2>${label}</h2><p>${q}</p></figcaption></figure>`).join("")}</div>
     <p class="scope">Answers are unknown for raw video, events, other outputs, logs, support copies and backups.</p>`;
 }
 
 function comparison(proof) {
   const lane = (raw,description,question,status,reason) => `<div class="lane" data-lane>
-    <div class="sample">${raw ? frame() : event()}</div>
+    <div class="sample">${raw ? frame() : event()}${raw?"":`<span class="time-echo" aria-hidden="true"><i></i><i></i><i></i></span>`}</div>
     <div class="exposure"><h2>${raw?"Continuous raw video":"Locally derived event"}</h2><p>${description}</p></div>
-    <span class="line-terminal"></span>${gate}
+    <span class="line-terminal"></span>${proof && raw ? '<i class="gate" aria-hidden="true"><i class="sleeve"></i></i>' : gate}
     <div class="verdict">${proof ? `<strong>${icon(raw?"ban":"lock")}${status}</strong><p>${reason}</p>` :
       `<p>${question}</p>`}</div>
   </div>`;
@@ -203,7 +211,7 @@ function boundary() {
     ["Prohibited","Block the specified use or movement."]
   ];
   return `<div class="positions">${cases.map(([name,detail],i) =>
-    `<figure><div class="model m${i}">${art("categories",name)}</div>
+    `<figure>${exhibit(["local","cloud","restricted","ban"][i],name,"model")}
       <figcaption><h2>${name}</h2><p>${detail}</p></figcaption></figure>`).join("")}</div>
     <div class="debate">${event()}${gate}<p>Which category would you propose, and why?</p></div>`;
 }
@@ -224,7 +232,7 @@ function record() {
 }
 
 function defend() {
-  return `<div class="closing-art">${art("osan-review","Engineers examining the original cell on a review display")}</div>
+  return `<div class="closing-art">${exhibit("table","Two engineers reviewing the running cell and its unresolved record")}</div>
     <div class="challenge"><p>Could a support log keep a camera frame after deletion?</p>
       <strong>What evidence would settle it?</strong></div>
     <div class="final-hold">${event()}${gate}${hold()}</div>
