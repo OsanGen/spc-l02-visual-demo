@@ -101,29 +101,32 @@ function cover() {
       <p>Meridian needs to know whether someone is in Zone B.</p>
       <span class="eyebrow">Fictional case</span>
     </div>
-    <div class="bay">${machine()}
-      <svg class="camera-view" viewBox="0 0 1536 1024" aria-hidden="true">
+    <div class="bay">
+      ${art("meridian-still","Technician at Meridian’s robotic gear inspection cell","machine")}
+      <video class="factory-intro" aria-hidden="true" inert muted playsinline disablepictureinpicture disableremoteplayback preload="none"></video>
+      <video class="factory-cycle" aria-hidden="true" inert muted playsinline disablepictureinpicture disableremoteplayback preload="none" loop></video>
+      <svg class="camera-view" viewBox="0 0 1152 768" aria-hidden="true">
         <defs>
-          <path id="op-brackets" d="M1246 219H1188V277M1352 219H1410V277M1188 803V861H1246M1352 861H1410V803"/>
-          <clipPath id="op-glass"><path d="M538 166L973 129V546L538 588Z"/></clipPath>
+          <path id="op-brackets" d="M866 223H833V256M945 223H978V256M833 574V607H866M945 607H978V574"/>
+          <linearGradient id="sight" x2="0" y2="1">
+            <stop stop-color="#89d3ff" stop-opacity=".62"/><stop offset="1" stop-color="#dceffd" stop-opacity=".5"/>
+          </linearGradient>
         </defs>
-        <g clip-path="url(#op-glass)">
-          <path class="glass-sweep" d="M418 615L593 110H703L528 615ZM547 615L722 110H746L571 615Z" fill="#fff"/>
-        </g>
         <g class="camera-beam">
-          <path d="M1262 110L1188 219H1410Z" fill="#DCEFFD" fill-opacity=".8"/>
-          <path d="M1188 219L1262 110L1410 219" fill="none" stroke="#235C7A" stroke-width="3" stroke-dasharray="10 9"/>
-          <circle cx="1262" cy="110" r="12" fill="#DCEFFD" stroke="#235C7A" stroke-width="4"/>
+          <path d="M900 118L833 223H978Z" fill="url(#sight)"/>
+          <path d="M833 223L900 118L978 223" fill="none" stroke="#235C7A" stroke-width="2.3" stroke-dasharray="7 8"/>
+          <circle cx="900" cy="118" r="9" fill="#DCEFFD" stroke="#235C7A" stroke-width="3"/>
         </g>
         <g class="camera-focus" stroke-linejoin="round" fill="none">
-          <use href="#op-brackets" stroke="#fff" stroke-width="15"/>
-          <use href="#op-brackets" stroke="#235C7A" stroke-width="7"/>
+          <use href="#op-brackets" stroke="#fff" stroke-width="10"/>
+          <use href="#op-brackets" stroke="#235C7A" stroke-width="5"/>
           <g class="camera-scan">
-            <path d="M1188 224H1410" stroke="#fff" stroke-width="11"/>
-            <path d="M1188 224H1410" stroke="#235C7A" stroke-width="5"/>
+            <path d="M833 227H978" stroke="#fff" stroke-width="8"/>
+            <path d="M833 227H978" stroke="#235C7A" stroke-width="4"/>
           </g>
         </g>
       </svg>
+      <canvas class="sample" width="384" height="216" aria-hidden="true"></canvas>
     </div>
     <div class="transfer">${icon("video")}Raw video<div class="track"><i data-payload></i></div>${gate}${hold()}</div>`;
 }

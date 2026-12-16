@@ -55,27 +55,26 @@ function layer(element, rect) {
   return element;
 }
 
-function opening({get}) {
-  play(get(".bay"),[{transform:"scale(1.055)"},{transform:"scale(1)"}],860);
-  play(get(".glass-sweep"), [
-    {opacity:0,transform:"translateX(-280px)"},{opacity:.36,offset:.32},
-    {opacity:.22,offset:.71},{opacity:0,transform:"translateX(590px)"}
-  ],1060,120,"ease-in-out");
-  play(get(".camera-beam"),[{opacity:0,transform:"scale(.2)"},{opacity:1,transform:"scale(1)"}],340,475);
-  play(get(".camera-focus"),[{opacity:0,transform:"scale(1.33)"},{opacity:1,transform:"scale(1)"}],420,740);
-  play(get(".camera-scan"),[
-    {opacity:0,transform:"translateY(0)"},{opacity:1,offset:.14},
-    {opacity:1,offset:.84},{opacity:0,transform:"translateY(632px)"}
-  ],740,980,"ease-in-out");
-  appear(get(".intro"),245,480,15);
-  appear(get(".transfer"),1050,330,9);
-  approach(get(".track"),1410,770);
-  appear(get(".hold"),2060,290);
-}
-
+// Carry the actual pose, even if Next interrupts the macro shot. The agenda
+// underneath is complete and needs no video to remain visible.
 function agenda({get,old,each,box}) {
-  const cell = get(".machine"), from = box(old(".machine")), to = box(cell);
-  dock(cell,from,to,1030,from.w/Math.min(to.w,to.h*1.5));
+  const cell = get(".machine"), to = box(cell);
+  const width = Math.min(to.w,to.h*1.5);
+  const film = old(".bay video.showing");
+  const from = box(film || old(".bay"));
+  if (film?.readyState >= 2) {
+    const frame = document.createElement("canvas");
+    frame.width = film.videoWidth;
+    frame.height = film.videoHeight;
+    frame.getContext("2d").drawImage(film,0,0);
+    frame.style.borderRadius = getComputedStyle(film).borderRadius;
+    layer(frame,from);
+    const move = `translate(${to.cx-from.cx}px,${to.cy-from.cy}px) scale(${width/from.w})`;
+    play(frame,[{transform:"none"},{transform:move}],1030,0,glide);
+    play(frame,[{opacity:1},{opacity:1,offset:.6},{opacity:0}],1030,0,"linear");
+    appear(cell,618,412);
+  }
+  dock(cell,from,to,1030,from.w/width);
   appear(get("h1"),530,340);
   each(".stations li",(station,i)=>{
     const delay = 490+115*i;
@@ -265,7 +264,7 @@ function defend({get,old,box}) {
 }
 
 const scenes = {
-  cover:opening,agenda,streams,raw:throughLens,event:derive,inference,
+  agenda,streams,raw:throughLens,event:derive,inference,
   route,copies,access,compare,proof,boundary,record,defend
 };
 export function enter(source, destination, id, paper) {

@@ -9,9 +9,15 @@ A fictional factory needs to know whether someone is in Zone B. The class follow
 Use **Previous** and **Next**. One press moves one slide. There are 14 slides and 13 forward presses, including in portrait and short landscape layouts.
 
 - Right and Page Down advance. Left and Page Up go back. Enter and Space activate the focused button.
-- Going back shows the finished slide immediately. Pressing Next during a transition moves straight to the next finished slide. Nothing advances on a timer.
+- Going back shows the finished slide immediately. Previous from the agenda returns to the working cell. Next can interrupt the close-up or any transition. Nothing advances on a timer.
 - Students discuss the questions aloud. The presentation stores no student choice, and the last slide stays on screen until the presenter leaves it. The class continues at Slide 16 in the separate class deck.
 - Reloading starts at the cover. System reduced motion skips all entrances.
+
+## The living factory
+
+The six-second opening pulls back from a gear under inspection. A frame travels from the operator to the Raw video icon, then the marker stops on the factory side of the gate. A silent 24-second cycle keeps the cell working while the class talks. The record stays held. The observation plays once per page load.
+
+Next carries the current camera view into the first agenda station. Both films pause when the cover is hidden. A reduced-motion preference, blocked playback or a media failure leaves the complete view and the same teaching cues available as a still.
 
 ## Instructor reference
 
@@ -28,17 +34,19 @@ The optional [instructor notes](speaker-notes.html) contain the full scripts, al
 
 ## Preview and test
 
-Serve the repository root using HTTP. There is no build step.
+Serve the repository root over HTTP with byte ranges enabled for video playback. There is no build step.
 
 ```sh
-python3 -m http.server 8014 --bind 127.0.0.1
+npx http-server . -p 8014 -a 127.0.0.1 -c-1
 ```
 
-Run the browser harness with Node.js and Playwright available to Node, with Chromium and WebKit installed. Either command also accepts a deployed URL.
+Run the browser harness with Node.js and Playwright available to Node, with Chromium and WebKit installed. The commands also accept a deployed URL. The last two run for five minutes after the opening and check decoded motion, loop joins, playback drift and clearance at the gate.
 
 ```sh
 node qa/verify.cjs http://127.0.0.1:8014/ chromium
 node qa/verify.cjs http://127.0.0.1:8014/ webkit
+node qa/factory.cjs http://127.0.0.1:8014/ chromium 300
+node qa/factory.cjs http://127.0.0.1:8014/ webkit 300
 ```
 
 The harness checks navigation, the two-control limit, teaching content, marker positions, gate clearance in motion, matched layouts, input interruptions, reduced motion, touch, resizing, delayed fonts, an unavailable image, reloads and note synchronization. Review the actual imagery and motion as well, particularly the camera change at 04, the gate at 07–08 and the two aligned routes at 10–11.
@@ -47,6 +55,7 @@ The harness checks navigation, the two-control limit, teaching content, marker p
 
 - `scene-data.js` defines the ordered slides, spoken scripts and reference material.
 - `stages.js` provides the complete resting scene for each ID. `app.js` owns the index, focus, input and sizing. `motion.js` only stages forward entrances.
+- `living.js` manages both silent films, time-based camera cues, reduced motion and playback failures. The presenter has no media controls.
 - `styles.css` and `compact.css` define the presentation. The reader has its own markup, script and styles.
 - All runtime art and fonts ship locally. See [artwork sources](ARTWORK.md) and the OFL licenses in `fonts/`. Maintain the original image proportions and update the registered overlays when replacing artwork.
 - Keep the version query on imports and styles consistent across the demo and the reader. The site publishes from the root of the main branch.

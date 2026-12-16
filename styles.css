@@ -178,7 +178,18 @@ mark::before { content:""; position:absolute; z-index:-1; inset:60% -.04em 1% -.
 .intro .eyebrow { display:block; margin-top:38px; font-size:15px; }
 .bay { position:absolute; width:688px; aspect-ratio:1.5; right:37px; top:76px; }
 .camera-view { position:absolute; inset:0; width:100%; }
-.glass-sweep,.camera-scan { opacity:0; }
+.bay .machine { aspect-ratio:3/2; filter:none; }
+.bay video { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; opacity:0; }
+.bay video.showing, [data-factory="opening"] .factory-intro { opacity:1; }
+[data-factory="opening"] .bay .machine,[data-factory="intro"] .bay .machine { opacity:0; }
+.bay .factory-intro { border-radius:4%; transform-origin:right center; }
+.bay .sample {
+  position:absolute; left:62%; top:31%; width:27%; height:auto; pointer-events:none; opacity:0;
+  border:3px solid white; border-radius:8%; box-shadow:0 7px 23px #13394f40,0 0 0 2px var(--blue);
+}
+.camera-scan { opacity:0; }
+.bay:has(.missing):not(:has(.showing)) .camera-view { display:none; }
+.bay:has(.showing) .fallback { display:none; }
 .transfer { position:absolute; right:80px; top:561px; font-size:24px; display:flex; align-items:center; width:592px; gap:14px; font-weight:600; letter-spacing:-.03em; }
 .transfer .track { flex:1; }
 .transfer .gate { height:65px; }
@@ -284,8 +295,8 @@ mark::before { content:""; position:absolute; z-index:-1; inset:60% -.04em 1% -.
 .handoff span { color:var(--muted); font-size:21px; }
 
 
-.camera-beam { transform-origin:82.16% 10.74%; }
-.camera-focus { transform-origin:84.57% 52.73%; }
+.camera-beam { transform-origin:78.125% 15.365%; }
+.camera-focus { transform-origin:78.60% 54.04%; }
 .observation {
   --corner:linear-gradient(#235c7a 0 0);
   background:

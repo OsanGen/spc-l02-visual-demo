@@ -1,6 +1,7 @@
 // Requires Playwright and the requested browser. The URL may point to a deployed build.
 const assert = require("node:assert/strict");
 const playwright = require("playwright");
+const { observeFactory } = require("./factory.cjs");
 const [, , url = "http://127.0.0.1:8014/", engine = "chromium"] = process.argv;
 const order = [
   "cover", "agenda", "streams", "raw", "event", "inference", "route", "copies",
@@ -10,9 +11,13 @@ const sizes = [[1920, 1080], [1280, 720], [1024, 768], [768, 1024], [390, 844], 
 const normal = new Map();
 const errors = [];
 const slide = ".slide:visible";
+// WebKit reports native MP4 range requests as "other".
+const isFilm = request => request.resourceType() === "media" ||
+  /\/meridian-(intro|cycle)\.mp4$/.test(new URL(request.url()).pathname);
 
 // Check the meaning in the projected content, without consulting scripts or hidden descriptions.
 const evidence = {
+  cover: [/factory/i, /zone b/i, /raw video/i, /transfer held/i],
   streams: [/camera/i, /lidar/i, /vibration/i, /notes/i, /defect/i],
   raw: [/zone b/i, /worker|operator|technician/i, /equipment|machin/i, /layout|floor/i],
   event: [/zone b occupied/i, /local/i, /held|hold/i],
@@ -36,7 +41,12 @@ async function openDemo(context) {
   page.on("response", response => {
     if (response.status() >= 400) errors.push(response.status() + " " + response.url());
   });
-  page.on("requestfailed", request => errors.push(request.url() + " " + request.failure().errorText));
+  page.on("requestfailed", request => {
+    const reason = request.failure().errorText;
+    // The media stack can cancel a byte range to seek or abandon a preload.
+    if (isFilm(request) && /aborted|cancel(l)?ed/i.test(reason)) return;
+    errors.push(request.url() + " " + reason);
+  });
   page.on("request", request => {
     const resource = new URL(request.url());
     if (resource.protocol.startsWith("http") && resource.origin !== new URL(url).origin) {
@@ -55,6 +65,11 @@ async function at(page, id) {
     new RegExp("^\\s*0?" + (index + 1) + "\\s+of\\s+14\\s*$", "i"), id);
   assert.equal(await page.locator("#previous").isDisabled(), index === 0, id);
   assert.equal(await page.locator("#next").isDisabled(), index === order.length - 1, id);
+  if (index > 0) {
+    assert.equal(await page.locator("#lesson-main").getAttribute("data-factory"), "off", id);
+    assert.ok(await page.locator("video").evaluateAll(videos => videos.every(v => v.paused && !v.getClientRects().length)),
+      id + " must hide and pause the factory");
+  }
 }
 
 // Run in the browser after each resting frame. Check actual text rectangles even in
@@ -69,7 +84,7 @@ function inspectFrame() {
   const heading = current.querySelector("h1,h2,[role=heading]");
   if (!heading?.textContent.trim() || !shown(heading)) issues.push("Missing heading");
   const actions = document.querySelectorAll(
-    "a[href],button,input,select,textarea,summary,[onclick],[contenteditable=true],[role=button],[role=link],[role=switch],[role=tab],[role=radio],[role=slider],[tabindex]"
+    "a[href],button,input,select,textarea,summary,video[controls],audio[controls],[onclick],[contenteditable=true],[role=button],[role=link],[role=switch],[role=tab],[role=radio],[role=slider],[tabindex]"
   );
   const buttons = [...actions].filter(el => el.matches("button"));
   if (buttons.map(el => el.id).join(",") !== "previous,next") issues.push("Unexpected button set");
@@ -82,6 +97,10 @@ function inspectFrame() {
   }
   for (const el of current.querySelectorAll("*")) {
     if (getComputedStyle(el).cursor === "pointer" && shown(el)) issues.push("Clickable-looking artwork " + el.tagName);
+  }
+  if (current.classList.contains("cover") && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (document.querySelector("#lesson-main").dataset.factory !== "still" ||
+        [...document.querySelectorAll("video")].some(v => !v.paused)) issues.push("Playing under reduced motion");
   }
   for (const el of [document.documentElement, document.querySelector("#lesson-main")]) {
     if (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) issues.push("Overflow in " + (el.id || el.tagName));
@@ -129,7 +148,9 @@ function inspectFrame() {
     text: current.innerText.replace(/\s+/g, " ").trim(), boxes: buttons.map(box),
     chart: Boolean(axis), gate: gate && box(gate), cell: pair && box(pair),
     lanes: [...current.querySelectorAll("[data-lane] .sample")].map(box),
-    moving: document.getAnimations().some(a => a.playState === "running" && a.effect.getTiming().duration > 10),
+    moving: document.getAnimations().some(a => a.playState === "running" && a.effect.getTiming().duration > 10 &&
+      !(document.querySelector("#lesson-main").dataset.factory === "loop" &&
+        a.effect.getTiming().iterations === Infinity && a.effect.target.closest(".cover"))),
     issues
   };
 }
@@ -157,13 +178,14 @@ async function rest(page, id, instant = false) {
 
 // Track rendered geometry while the record moves as well as in the final view.
 async function settle(page, id) {
+  if (id === "cover") return observeFactory(page);
   const sample = await page.evaluate(async id => {
     const start = performance.now();
     let frames = 0, gap = Infinity, idle = 0;
     while (idle < 3) {
       await new Promise(requestAnimationFrame);
       const active = [...document.querySelectorAll(".slide")].find(el => el.getClientRects().length);
-      if (["cover","route","copies"].includes(id)) {
+      if (["route","copies"].includes(id)) {
         const dot = active?.querySelector("[data-payload]");
         const gate = active?.querySelector(".gate");
         if (dot && gate) {
@@ -179,7 +201,7 @@ async function settle(page, id) {
     }
     return { frames, gap };
   }, id);
-  if (["cover", "route", "copies"].includes(id)) {
+  if (["route", "copies"].includes(id)) {
     assert.ok(sample.frames && sample.gap >= 0, id + " payload/gate geometry " + JSON.stringify(sample));
   }
 }
@@ -196,9 +218,8 @@ async function walkthrough(context) {
   page.on("request", req => {
     if (req.resourceType() === "image" && req.url().startsWith("http")) images.push(req.url());
   });
-  await page.goto(url);
+  await page.goto(url, {waitUntil: "domcontentloaded"});
   await page.locator("#next").waitFor();
-  await page.evaluate(() => document.fonts.ready);
   for (const [selector, name] of [["#previous","Previous"], ["#next","Next"]]) {
     assert.equal(await page.getByRole("button", {name, exact: true}).getAttribute("id"), selector.slice(1));
   }
@@ -207,6 +228,7 @@ async function walkthrough(context) {
     if (id !== "cover") await page.click("#next");
     await at(page, id);
     await settle(page, id);
+    if (id === "cover") await page.evaluate(() => document.fonts.ready);
     const frame = await rest(page, id);
     normal.set(id, frame);
     if (id === "copies") {
@@ -266,6 +288,113 @@ async function reducedAndTouch(context) {
     }
   }
   await page.close();
+}
+
+async function stillFactory(page) {
+  await page.waitForFunction(() => document.querySelector("#lesson-main").dataset.factory === "still");
+  await page.locator(".cover img").first().waitFor();
+  assert.ok(await page.evaluate(() => {
+    const img = document.querySelector(".cover img");
+    return img.naturalWidth && getComputedStyle(img).opacity !== "0" &&
+      [...document.querySelectorAll("video")].every(v => v.paused);
+  }), "Expected a visible full factory still with both films stopped");
+  assert.equal((await rest(page, "cover", true)).text, normal.get("cover").text);
+}
+
+// Neither an interrupted pullback nor a return from another tab should replay the opener.
+async function factoryInterruptions(context) {
+  const page = await openDemo(context);
+  await page.addInitScript(() => {
+    window.openings = 0;
+    document.addEventListener("play", event => {
+      if (event.target.matches(".factory-intro")) window.openings++;
+    }, true);
+  });
+  await page.goto(url, {waitUntil: "domcontentloaded"});
+  await page.waitForFunction(() => {
+    const video = document.querySelector(".factory-intro");
+    return video?.currentTime > 0.35 && video.currentTime < 5 && !video.paused;
+  });
+  const loop = async () => {
+    await page.waitForFunction(() => document.querySelector("#lesson-main").dataset.factory === "loop");
+    const time = await page.locator(".factory-cycle").evaluate(v => v.currentTime);
+    await page.waitForFunction(time => {
+      const video = document.querySelector(".factory-cycle");
+      return !video.paused && video.currentTime > time + 0.25;
+    }, time);
+    assert.equal(await page.evaluate(() => window.openings), 1, "Replayed the opening");
+    await rest(page, "cover", true);
+  };
+  for (const phase of ["intro", "loop"]) {
+    assert.equal(await page.locator("#lesson-main").getAttribute("data-factory"), phase);
+    await page.click("#next");
+    await at(page, "agenda");
+    assert.ok(await page.evaluate(phase => {
+      const frame = document.querySelector("#transition canvas");
+      const film = document.querySelector(phase === "intro" ? ".factory-intro" : ".factory-cycle");
+      if (!frame || frame.width !== film.videoWidth || frame.height !== film.videoHeight) return false;
+      const pixel = frame.getContext("2d").getImageData(frame.width/2,frame.height/2,1,1).data;
+      return pixel[3] === 255 && Math.min(...pixel) < 246;
+    },phase), "Agenda must carry a frame of the moving cell");
+    await page.click("#previous");
+    assert.equal(await page.locator("#transition canvas").count(), 0, "Stale frame after Previous");
+    await rest(page, "cover", true);
+    await loop();
+  }
+  for (const [width, height] of [[390,844], [844,390], [1280,720]]) {
+    await page.setViewportSize({width, height});
+    await loop();
+    const onStage = await page.locator(".factory-cycle").boundingBox();
+    assert.ok(onStage && onStage.width > 0 && onStage.x >= -1 && onStage.y >= -1 &&
+      onStage.x + onStage.width <= width + 1 && onStage.y + onStage.height <= height + 1,
+      "Factory outside viewport at " + width);
+  }
+  // Headless engines don't always change visibility when another tab is raised.
+  const visibility = hidden => page.evaluate(hidden => {
+    Object.defineProperties(document, {
+      hidden: { configurable: true, value: hidden },
+      visibilityState: { configurable: true, value: hidden ? "hidden" : "visible" }
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, hidden);
+  await visibility(true);
+  assert.ok(await page.locator("video").evaluateAll(videos => videos.every(v => v.paused)), "Playing in a hidden tab");
+  await visibility(false);
+  await loop();
+  await page.emulateMedia({reducedMotion: "reduce"});
+  await stillFactory(page);
+  await page.emulateMedia({reducedMotion: "no-preference"});
+  await loop();
+  await page.close();
+}
+
+async function unavailableFilm(context) {
+  for (const fault of ["invalid film", "blocked autoplay"]) {
+    const page = await openDemo(context);
+    let badRequests = 0;
+    if (fault === "invalid film") {
+      await page.route("**/*", route => {
+        if (!isFilm(route.request())) return route.continue();
+        badRequests++;
+        return route.fulfill({ contentType: "video/mp4", body: "invalid mp4" });
+      });
+    } else {
+      await page.addInitScript(() => {
+        HTMLMediaElement.prototype.play = function() {
+          window.blocked = true;
+          return Promise.reject(new DOMException("Playback denied", "NotAllowedError"));
+        };
+      });
+    }
+    await page.goto(url);
+    await stillFactory(page);
+    assert.ok(badRequests || await page.evaluate(() => window.blocked), "Fault not exercised: " + fault);
+    await page.click("#next");
+    await at(page, "agenda");
+    await page.click("#previous");
+    await stillFactory(page);
+    await page.close();
+  }
 }
 
 async function interruptions(context) {
@@ -337,7 +466,7 @@ async function slowAssets(context) {
     if (request.resourceType() === "font") {
       held++;
       await pending;
-    } else if (request.resourceType() === "image" && request.url().endsWith("/osan-inspection.webp")) {
+    } else if (request.resourceType() === "image" && new URL(request.url()).pathname.endsWith("/osan-inspection.webp")) {
       image = request.url();
       await route.fulfill({ contentType:"image/webp", body:"invalid webp" });
       return;
@@ -357,6 +486,8 @@ async function slowAssets(context) {
   await page.waitForLoadState("load");
   assert.ok(image && held, "Asset faults must actually run");
   await rest(page, "cover", true);
+  await page.keyboard.press("ArrowRight");
+  await at(page, "agenda");
   const replacement = page.locator(".slide:visible .fallback").first();
   await replacement.waitFor();
   assert.ok((await replacement.textContent()).trim(), "Missing image must have a labeled fallback");
@@ -398,11 +529,13 @@ async function main() {
     context.setDefaultTimeout(20000);
     touch.setDefaultTimeout(20000);
     await walkthrough(context);
+    await factoryInterruptions(context);
+    await unavailableFilm(context);
     await instructorReference(context);
     await slowAssets(context);
     await Promise.all([reducedAndTouch(touch), interruptions(context)]);
     assert.deepEqual(errors, [], "Page, popup or resource errors");
-    console.log(engine + " passed. All 14 stops forward and back, two controls only, gate clearance, chart, routes, notes, keyboard, rapid interrupts, failed image, delayed font, reload and " + sizes.length + " reduced-motion layouts.");
+    console.log(engine + " passed. Living factory, autoplay and decode fallback, all 14 stops forward and back, two controls only, gate clearance, chart, routes, notes, keyboard, rapid interrupts, failed image, delayed font, reload and " + sizes.length + " reduced-motion layouts.");
   } finally {
     await browser.close();
   }

@@ -8,6 +8,19 @@ The Class 2 deck at revision `0b6dd4e` supplies the master artwork. These files 
 | `assets/meridian/` | `assets/camera.webp`, `assets/cutaway.webp`, `assets/defects.webp`, `assets/dossier.webp`, `assets/lidar.webp`, `assets/lock.webp`, `assets/notes.webp`, `assets/storage.webp`, `assets/vibration.webp` |
 | `fonts/` | `fonts/Inter-Latin.woff2`, `fonts/Sora-Latin.woff2`, `fonts/Inter-OFL.txt`, `fonts/Sora-OFL.txt` |
 
+## Living factory cover
+
+The inspection cell, articulated arm, rotating workpiece and technician are original 3D geometry modeled for this cover, using the class machine as the visual reference. The deck plays local, silent 30 fps renders. No 3D engine runs during a presentation.
+
+| File | Role |
+| --- | --- |
+| `assets/meridian-intro.mp4` | 180 frames from the macro shot to the working cell |
+| `assets/meridian-cycle.mp4` | 720 frames of continuous inspection, with the repeated endpoint omitted |
+| `assets/meridian-opening.webp` | First macro frame while the opening loads |
+| `assets/meridian-still.webp` | Full view for reduced motion and playback fallback |
+
+Both films are 1536 × 1024. The optical overlays in `stages.js` use the same 3:2 aspect ratio. The lens center is at (900, 118) on a 1152 × 768 canvas. The thumbnail samples the fictional rendered scene once. The browser never accesses a device camera. The gate, labels and title remain native page elements. Keep the four assets synchronized when changing the camera.
+
 ## New illustrations
 
 The built-in image generation tool produced three illustrations using the industrial artwork as a reference. The runtime uses WebP versions and draws the course labels, status and movement separately. These are illustrative views of the fictional case. The tray represents items to investigate. Its presence does not establish that any such copies exist.

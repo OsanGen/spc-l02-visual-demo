@@ -1,6 +1,7 @@
-import { slides } from "./scene-data.js?v=20";
-import { compose } from "./stages.js?v=20";
-import { enter, finish } from "./motion.js?v=20";
+import { slides } from "./scene-data.js?v=21";
+import { compose } from "./stages.js?v=21";
+import { enter, finish } from "./motion.js?v=21";
+import { livingFactory } from "./living.js?v=21";
 
 const $ = id => document.getElementById(id);
 const main = $("lesson-main");
@@ -11,6 +12,7 @@ const next = $("next");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const chapters = ["Factory streams", "Camera record", "Possible copies", "Compare the routes", "Decision record"];
 const pages = new Map();
+const factory = livingFactory(main, reduced);
 let index = 0;
 let channel;
 try {
@@ -81,9 +83,11 @@ function display(i, initial=false) {
   $("announcement").textContent = position + ". " + title;
   tellReader();
   destination.hidden = false;
-  if (forward && !reduced.matches && !interrupted && !document.hidden) {
+  if (i !== 0 && forward && !reduced.matches && !interrupted && !document.hidden) {
     enter(outgoing,destination,id,paper);
   }
+  if (i === 0) factory.show(destination, initial);
+  else if (outgoing?.classList.contains("cover")) factory.leave();
   if (outgoing) outgoing.hidden = true;
   prepare(i+1);
 }
