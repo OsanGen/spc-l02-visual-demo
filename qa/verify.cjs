@@ -1,4 +1,4 @@
-// Run with Playwright available to Node. Pass a hosted demo URL to check a release.
+// Requires Playwright and the requested browser. The URL may point to a deployed build.
 const assert = require("node:assert/strict");
 const playwright = require("playwright");
 const [, , url = "http://127.0.0.1:8014/", engine = "chromium"] = process.argv;
@@ -6,174 +6,403 @@ const order = [
   "cover", "agenda", "streams", "raw", "event", "inference", "route", "copies",
   "access", "compare", "proof", "boundary", "record", "defend"
 ];
-const streams = ["camera", "lidar", "vibration", "notes", "defect_images"];
-const boundaries = ["edge_only", "restricted", "prohibited", "controlled_cloud"];
+const sizes = [[1920, 1080], [1280, 720], [1024, 768], [768, 1024], [390, 844], [320, 640], [844, 390]];
+const normal = new Map();
+const errors = [];
+const slide = ".slide:visible";
 
-async function atSlide(page, id, notes) {
-  await page.locator(`#lesson-main[data-page="${id}"]`).waitFor();
-  const slide = page.locator(".front-page:visible");
-  assert.equal(await slide.count(), 1, id);
-  const title = (await slide.locator("h1").textContent()).trim();
-  assert.ok(title, `Missing title on ${id}`);
-  if (!notes) return;
-  const position = `Slide ${order.indexOf(id) + 1} of ${order.length}`;
-  await notes.locator("#speaker-position").filter({ hasText: position }).waitFor();
-  assert.equal(await notes.locator("#speaker-title").textContent(), title);
-  await notes.locator("#speaker-script p").first().waitFor();
+// Check the meaning in the projected content, without consulting scripts or hidden descriptions.
+const evidence = {
+  streams: [/camera/i, /lidar/i, /vibration/i, /notes/i, /defect/i],
+  raw: [/zone b/i, /worker|operator|technician/i, /equipment|machin/i, /layout|floor/i],
+  event: [/zone b occupied/i, /local/i, /held|hold/i],
+  inference: [/07:58/, /08:01/, /07:59/, /08:00/, /shift|pattern|routine/i, /identif|identity|who|person/i],
+  route: [/local/i, /recipient|destination/i, /unknown|unresolved|unverified/i],
+  copies: [/log/i, /support/i, /backup/i, /possible|might|could/i, /unverif|unknown|unconfirmed/i],
+  access: [/access/i, /retention/i, /delet/i],
+  compare: [/video|footage/i, /zone b occupied/i, /pattern|routine/i],
+  proof: [/prohibited/i, /general external service/i, /continuous/i, /held|hold/i, /evidence|unverified/i],
+  boundary: [/edge.only/i, /controlled cloud/i, /restricted/i, /prohibited/i],
+  record: [/owner|accountable/i, /unnamed|unassigned|unknown|unconfirmed/i, /open|undecided|unresolved/i, /held|hold/i],
+  defend: [/support/i, /delet/i, /decision/i, /risk/i, /safeguard/i, /evidence/i, /slide 16/i]
+};
+
+async function openDemo(context) {
+  const page = await context.newPage();
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("response", response => {
+    if (response.status() >= 400) errors.push(response.status() + " " + response.url());
+  });
+  page.on("requestfailed", request => errors.push(request.url() + " " + request.failure().errorText));
+  page.on("request", request => {
+    const resource = new URL(request.url());
+    if (resource.protocol.startsWith("http") && resource.origin !== new URL(url).origin) {
+      errors.push("Unexpected remote resource " + resource);
+    }
+  });
+  page.on("popup", () => errors.push("Unexpected popup"));
+  page.on("dialog", dialog => { errors.push(dialog.message()); return dialog.dismiss(); });
+  return page;
 }
 
-async function checkStreams(page, notes) {
-  const original = await notes.locator("#speaker-script").textContent();
-  for (const id of streams) {
-    const button = page.locator(`button[data-stream="${id}"]`);
-    await button.focus();
-    await button.press("Enter");
-    await page.locator("#reading-panel").waitFor();
-    const name = await page.locator("#panel-title").textContent();
-    await notes.locator("#speaker-context").waitFor();
-    assert.equal(await notes.locator("#speaker-context").textContent(), name);
-    assert.notEqual(await notes.locator("#speaker-script").textContent(), original);
-    await page.keyboard.press("Escape");
-    await page.locator("#reading-panel").waitFor({ state: "hidden" });
-    assert.ok(await button.evaluate(el => el === document.activeElement), `Restore focus to ${id}`);
-    await notes.locator("#speaker-context").waitFor({ state: "hidden" });
-    assert.equal(await notes.locator("#speaker-script").textContent(), original);
+async function at(page, id) {
+  const index = order.indexOf(id);
+  assert.equal(await page.locator("#lesson-main").getAttribute("data-page"), id, "One action should move one stop");
+  assert.match(await page.locator("#position").innerText(),
+    new RegExp("^\\s*0?" + (index + 1) + "\\s+of\\s+14\\s*$", "i"), id);
+  assert.equal(await page.locator("#previous").isDisabled(), index === 0, id);
+  assert.equal(await page.locator("#next").isDisabled(), index === order.length - 1, id);
+}
+
+// Run in the browser after each resting frame. Check actual text rectangles even in
+// a clipped container, where document.scrollWidth alone can miss an invisible line.
+function inspectFrame() {
+  const shown = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility === "visible";
+  const active = [...document.querySelectorAll(".slide")].filter(shown);
+  const issues = [];
+  if (active.length !== 1) return { issues: ["Visible slides: " + active.length] };
+  const current = active[0];
+  if (current.closest("[aria-hidden=true], [inert]")) issues.push("Presentation is hidden from assistive technology");
+  const heading = current.querySelector("h1,h2,[role=heading]");
+  if (!heading?.textContent.trim() || !shown(heading)) issues.push("Missing heading");
+  const actions = document.querySelectorAll(
+    "a[href],button,input,select,textarea,summary,[onclick],[contenteditable=true],[role=button],[role=link],[role=switch],[role=tab],[role=radio],[role=slider],[tabindex]"
+  );
+  const buttons = [...actions].filter(el => el.matches("button"));
+  if (buttons.map(el => el.id).join(",") !== "previous,next") issues.push("Unexpected button set");
+  if (buttons.some(el => !shown(el) || el.tabIndex < 0 || el.closest("[aria-hidden=true], [inert]"))) {
+    issues.push("Unreachable navigation button");
+  }
+  for (const el of actions) {
+    if (buttons.includes(el) || (el.matches("[tabindex]") && el.tabIndex < 0 && !el.matches("[onclick]"))) continue;
+    issues.push("Stray control " + el.outerHTML.slice(0, 100));
+  }
+  for (const el of current.querySelectorAll("*")) {
+    if (getComputedStyle(el).cursor === "pointer" && shown(el)) issues.push("Clickable-looking artwork " + el.tagName);
+  }
+  for (const el of [document.documentElement, document.querySelector("#lesson-main")]) {
+    if (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) issues.push("Overflow in " + (el.id || el.tagName));
+  }
+  if (scrollX || scrollY || document.querySelector("#lesson-main").scrollTop) issues.push("Page scrolled");
+  const boxes = buttons.map(b => b.getBoundingClientRect());
+  if (boxes.some(b => b.width < 42 || b.height < 42 || b.top < 0 || b.bottom > innerHeight + 1 ||
+    b.left < 0 || b.right > innerWidth + 1)) issues.push("Control too small or offscreen");
+  const walker = document.createTreeWalker(current, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const el = node.parentElement;
+    if (!node.textContent.trim() || !shown(el) || el.closest("svg, .sr, .sr-only, [hidden]")) continue;
+    range.selectNodeContents(node);
+    for (const rect of range.getClientRects()) {
+      if (!rect.width || !rect.height) continue;
+      const outside = rect.left < -2 || rect.right > innerWidth + 2 || rect.top < -2 || rect.bottom > innerHeight + 2;
+      const obscured = boxes.some(b => rect.left < b.right && rect.right > b.left && rect.bottom > b.top && rect.top < b.bottom);
+      if (outside || obscured) issues.push("Text outside stage: " + node.textContent.trim().slice(0, 70));
+    }
+  }
+  const box = el => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return { x, y, width, height };
+  };
+  const gate = current.querySelector(".gate");
+  const signature = [...document.querySelectorAll("header .signature i")];
+  if (signature.filter(shown).length !== 4 || new Set(signature.map(i=>getComputedStyle(i).backgroundColor)).size !== 4) {
+    issues.push("Missing course signature");
+  }
+  const pair = current.querySelector(".factory-pair");
+  const axis = current.querySelector("[data-time-axis]");
+  if (axis) {
+    const rail = box(axis);
+    const minutes = [...current.querySelectorAll("[data-minute]")];
+    if (minutes.map(el => el.dataset.minute).sort().join(",") !== "478,479,481") issues.push("Incorrect time marks");
+    for (const marker of minutes) {
+      const mark = box(marker);
+      const expected = rail.x + rail.width * (Number(marker.dataset.minute) - 470) / 20;
+      if (!rail.width || Math.abs(mark.x + mark.width / 2 - expected) > 2) issues.push("Time plot scale at " + marker.dataset.minute);
+    }
+  }
+  return {
+    text: current.innerText.replace(/\s+/g, " ").trim(), boxes: buttons.map(box),
+    chart: Boolean(axis), gate: gate && box(gate), cell: pair && box(pair),
+    lanes: [...current.querySelectorAll("[data-lane] .sample")].map(box),
+    moving: document.getAnimations().some(a => a.playState === "running" && a.effect.getTiming().duration > 10),
+    issues
+  };
+}
+
+function aligned(before, after, label) {
+  assert.ok(before?.width && after?.width, label + " missing");
+  for (const prop of ["x", "y", "width", "height"]) {
+    assert.ok(Math.abs(before[prop] - after[prop]) <= 1, label + " moved: " + JSON.stringify({ before, after }));
   }
 }
 
-async function choose(page, notes, selector, representation, boundary) {
-  const before = await notes.locator("#speaker-script").textContent();
-  await page.locator(selector).click();
-  await page.locator(`#lesson-main[data-representation="${representation}"][data-proposed-boundary="${boundary}"]`).waitFor();
-  await notes.waitForFunction(old => document.querySelector("#speaker-script").textContent !== old,
-    before, { polling: 50 });
+async function rest(page, id, instant = false) {
+  await at(page, id);
+  const { width, height } = page.viewportSize();
+  const label = engine + " " + width + "×" + height + " " + id;
+  const frame = await page.evaluate(inspectFrame);
+  assert.deepEqual(frame.issues, [], label);
+  if (instant) assert.ok(!frame.moving, label + " should be settled immediately");
+  for (const claim of evidence[id] || []) assert.match(frame.text, claim, label + " " + frame.text);
+  assert.doesNotMatch(frame.text, /zone a\b|you (chose|selected)|tap to|click to/i, label);
+  if (id === "inference") assert.ok(frame.chart, label + " needs a time axis");
+  if (id === "compare" || id === "proof") assert.equal(frame.lanes.length, 2, label);
+  return frame;
 }
 
-async function checkRecord(page, notes, item, category) {
-  await page.locator("#full-record").click();
-  const panel = page.locator("#reading-panel");
-  await panel.waitFor();
-  assert.equal(await panel.locator("[data-field]").count(), 16);
-  assert.match(await panel.locator('[data-field="data_item"]').textContent(), item);
-  assert.match(await panel.locator('[data-field="boundary_category"]').textContent(), category);
-  assert.match(await panel.locator('[data-field="transfer_path"]').textContent(), /no authorized transfer/i);
-  await notes.locator("#speaker-context").waitFor();
-  assert.match(await notes.locator("#speaker-context").textContent(), /full camera record/i);
-  await page.locator("#close-panel").click();
-  await notes.locator("#speaker-context").waitFor({ state: "hidden" });
+// Track rendered geometry while the record moves as well as in the final view.
+async function settle(page, id) {
+  const sample = await page.evaluate(async id => {
+    const start = performance.now();
+    let frames = 0, gap = Infinity, idle = 0;
+    while (idle < 3) {
+      await new Promise(requestAnimationFrame);
+      const active = [...document.querySelectorAll(".slide")].find(el => el.getClientRects().length);
+      if (["cover","route","copies"].includes(id)) {
+        const dot = active?.querySelector("[data-payload]");
+        const gate = active?.querySelector(".gate");
+        if (dot && gate) {
+          const d = dot.getBoundingClientRect(), g = gate.getBoundingClientRect();
+          if (d.width && g.width) {
+            frames++;
+            gap = Math.min(gap, g.left - d.right);
+          }
+        }
+      }
+      idle = document.getAnimations().some(a => a.playState === "running" || a.pending) ? 0 : idle + 1;
+      if (performance.now() - start > 6000) throw new Error("Unsettled animation at " + id);
+    }
+    return { frames, gap };
+  }, id);
+  if (["cover", "route", "copies"].includes(id)) {
+    assert.ok(sample.frames && sample.gap >= 0, id + " payload/gate geometry " + JSON.stringify(sample));
+  }
+}
+
+async function verifyArt(page) {
+  await page.waitForFunction(() => [...document.images].every(image => image.complete));
+  const failed = await page.evaluate(() => [...document.images].filter(image => !image.naturalWidth).map(image => image.src));
+  assert.deepEqual(failed, [], "Missing artwork");
 }
 
 async function walkthrough(context) {
-  const page = await context.newPage();
+  const page = await openDemo(context);
+  const images = [];
+  page.on("request", req => {
+    if (req.resourceType() === "image" && req.url().startsWith("http")) images.push(req.url());
+  });
   await page.goto(url);
-  const opened = page.waitForEvent("popup");
-  await page.locator("#notes").click();
-  const notes = await opened;
-  await atSlide(page, "cover", notes);
-  await notes.reload();
-  await atSlide(page, "cover", notes);
-  await page.bringToFront();
-  assert.ok(await page.locator("#previous").isDisabled());
-  const advance = () => page.locator("#next").click();
-  const representation = value => choose(page, notes,
-    `label:has(input[name="representation"][value="${value}"])`, value, "unset");
-  for (const id of order.slice(1)) {
-    await advance();
-    await atSlide(page, id, notes);
-    if (id === "streams") await checkStreams(page, notes);
+  await page.locator("#next").waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  for (const [selector, name] of [["#previous","Previous"], ["#next","Next"]]) {
+    assert.equal(await page.getByRole("button", {name, exact: true}).getAttribute("id"), selector.slice(1));
+  }
+  const buttons = await page.evaluateHandle(() => [...document.querySelectorAll("button")]);
+  for (const id of order) {
+    if (id !== "cover") await page.click("#next");
+    await at(page, id);
+    await settle(page, id);
+    const frame = await rest(page, id);
+    normal.set(id, frame);
     if (id === "copies") {
-      // Wait for the presenter cue that accompanies the final animated branch.
-      await notes.locator("#speaker-script p").nth(2).waitFor();
-      await page.locator("#previous").click();
-      await atSlide(page, "route", notes);
-      await advance();
-      await atSlide(page, id, notes);
-      await advance();
-      await atSlide(page, "access", notes);
-      await page.locator("#previous").click();
-      await atSlide(page, id, notes);
-      assert.equal(await notes.locator("#speaker-script p").count(), 3);
-      assert.equal(await page.locator("#copies-page").evaluate(el => el.getAnimations({subtree:true}).length), 0);
+      aligned(normal.get("route").gate, frame.gate, "Cutaway gate");
+      aligned(normal.get("route").cell, frame.cell, "Cutaway cell");
     }
-    if (id === "compare") {
-      assert.ok(await page.locator('input[value="minimized_proposal"]').isChecked());
-      await representation("raw");
-      await representation("minimized_proposal");
-    }
-    if (id === "boundary") {
-      for (const value of boundaries) {
-        await choose(page, notes, `button[data-boundary="${value}"]`, "minimized_proposal", value);
-        assert.equal(await page.locator('[data-boundary][aria-pressed="true"]').count(), 1);
-        const status = value === "prohibited" ? /do not transfer/i : /transfer held/i;
-        assert.match(await page.locator("#record-page [data-status]").textContent(), status);
-        assert.match(await page.locator("#defend-page [data-status]").textContent(), status);
-      }
-    }
-    if (id === "record") await checkRecord(page, notes, /occupancy event/i, /controlled cloud/i);
+    if (id === "proof") frame.lanes.forEach((lane, i) => aligned(normal.get("compare").lanes[i], lane, "Payload " + i));
+    assert.deepEqual(frame.boxes, normal.get("cover").boxes, "Navigation shifted at " + id);
+    assert.ok(await buttons.evaluate(controls => controls.every(el => el.isConnected)), "Buttons replaced at " + id);
+    await page.mouse.click(640, 360);
+    await at(page, id);
   }
-  assert.ok(await page.locator("#next").isDisabled());
-  for (const id of ["record", "boundary", "proof", "compare"]) {
-    await page.locator("#previous").click();
-    await atSlide(page, id, notes);
+  await verifyArt(page);
+  assert.ok(images.length, "No illustrations requested");
+  assert.equal(new Set(images).size, images.length, "Repeated image request on cold load");
+  await page.keyboard.press("ArrowRight");
+  await at(page, "defend");
+  for (const id of order.slice(0, -1).reverse()) {
+    await page.click("#previous");
+    assert.equal((await rest(page, id, true)).text, normal.get(id).text, "Backtrack " + id);
   }
-  assert.equal(await page.locator("#lesson-main").getAttribute("data-proposed-boundary"), "controlled_cloud");
-  await representation("raw");
-  for (const id of ["proof", "boundary", "record"]) {
-    await advance();
-    await atSlide(page, id, notes);
-  }
-  await checkRecord(page, notes, /raw camera/i, /not selected/i);
-  await advance();
-  await atSlide(page, "defend", notes);
-  assert.match(await page.locator(".recap").textContent(), /raw camera record.*not selected/i);
-  await notes.close();
+  await page.keyboard.press("ArrowLeft");
+  await at(page, "cover");
+  await buttons.dispose();
+  await page.reload();
+  await at(page, "cover");
   await page.close();
 }
 
-// With reduced motion, inspect every slide in its settled state immediately.
-async function viewportChecks(context) {
-  const page = await context.newPage();
+async function reducedAndTouch(context) {
+  const page = await openDemo(context);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const [width, height] of [[1920, 1080], [1280, 720], [1024, 768], [768, 1024], [390, 844], [320, 640]]) {
+  for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
     await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    let gate, cell;
     for (const id of order) {
-      if (id !== "cover") await page.keyboard.press("ArrowRight");
-      await atSlide(page, id);
-      const failures = await page.locator(".front-page:visible").evaluate(slide => {
-        const main = document.getElementById("lesson-main");
-        const issues = [];
-        for (const frame of [document.documentElement, main, slide]) {
-          if (frame.scrollWidth > frame.clientWidth + 1) issues.push(`horizontal overflow in ${frame.id || frame.tagName}`);
-        }
-        if (innerWidth >= 390 && main.scrollHeight > main.clientHeight + 2) issues.push("presentation requires scrolling");
-        if (slide.getAnimations({ subtree: true }).some(a => a.playState === "running" && a.effect.getTiming().duration > 10)) {
-          issues.push("motion still running");
-        }
-        return issues;
-      });
-      assert.deepEqual(failures, [], `${width}×${height} ${id}: ${failures.join(", ")}`);
+      if (id !== "cover") {
+        if (width < 1000) await page.tap("#next");
+        else await page.keyboard.press("ArrowRight");
+      }
+      const frame = await rest(page, id, true);
+      if (width === 1280) assert.equal(frame.text, normal.get(id).text, "Reduced motion " + id);
+      if (id === "route") { gate = frame.gate; cell = frame.cell; }
+      if (id === "copies") {
+        aligned(gate, frame.gate, width + " cutaway");
+        aligned(cell, frame.cell, width + " cutaway cell");
+      }
     }
-    await page.keyboard.press("ArrowLeft");
-    await atSlide(page, "record");
+    await verifyArt(page);
+    if (width < 1000) {
+      for (const id of order.slice(0,-1).reverse()) {
+        await page.tap("#previous");
+        await at(page, id);
+      }
+    }
   }
   await page.close();
+}
+
+async function interruptions(context) {
+  const page = await openDemo(context);
+  await page.addInitScript(() => {
+    document.startViewTransition = undefined;
+    window.open = () => { throw new Error("The presentation cannot require another window"); };
+  });
+  await page.goto(url);
+  const key = name => page.keyboard.press(name);
+  await page.focus("#next");
+  await key("Enter");
+  await at(page, "agenda");
+  assert.ok(await page.locator("#next").evaluate(el => el === document.activeElement), "Next lost keyboard focus");
+  await key("Space");
+  await at(page, "streams");
+  await page.keyboard.down("ArrowRight");
+  await page.keyboard.down("ArrowRight");
+  await page.keyboard.up("ArrowRight");
+  await at(page, "raw");
+  // Return to a stationary raw frame, start derivation, then cancel it.
+  await key("PageUp");
+  await key("PageDown");
+  await key("PageDown");
+  await key("PageUp");
+  await key("PageDown");
+  assert.ok((await page.evaluate(inspectFrame)).moving, "Derivation must start");
+  await key("PageUp");
+  await rest(page, "raw", true);
+  for (const id of ["event", "inference", "route", "copies", "access"]) {
+    await key("ArrowRight");
+    await at(page, id);
+  }
+  await key("ArrowLeft");
+  await rest(page, "copies", true);
+  await key("ArrowLeft");
+  await rest(page, "route", true);
+  await key("ArrowRight");
+  assert.ok((await page.evaluate(inspectFrame)).moving, "Tray entrance must start");
+  await key("ArrowRight");
+  await rest(page, "access", true);
+  await key("ArrowLeft");
+  const frame = await rest(page, "copies", true);
+  const background = await context.newPage();
+  await background.bringToFront();
+  await page.waitForTimeout(3200); // Exceed the longest entrance and catch stale callbacks.
+  await page.bringToFront();
+  await background.close();
+  assert.equal((await rest(page, "copies", true)).text, frame.text);
+  await key("ArrowRight");
+  await page.setViewportSize({width:1024, height:768});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.waitForFunction(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  // Media and resize events dispatch on the next rendering update.
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  await rest(page, "access", true);
+  await page.reload();
+  await at(page, "cover");
+  await page.close();
+}
+
+// Fail one decoded image and hold a font request open. Check the controls before load.
+async function slowAssets(context) {
+  const page = await openDemo(context);
+  let image, release, held = 0;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route("**/*", async route => {
+    const request = route.request();
+    if (request.resourceType() === "font") {
+      held++;
+      await pending;
+    } else if (request.resourceType() === "image" && request.url().endsWith("/osan-inspection.webp")) {
+      image = request.url();
+      await route.fulfill({ contentType:"image/webp", body:"invalid webp" });
+      return;
+    }
+    await route.continue();
+  });
+  try {
+    await page.goto(url, {waitUntil:"domcontentloaded"});
+    await page.waitForFunction(() => document.getElementById("next") && document.fonts.status === "loading");
+    await page.keyboard.press("ArrowRight");
+    await at(page, "agenda");
+    await page.keyboard.press("ArrowLeft");
+    await at(page, "cover");
+  } finally {
+    release();
+  }
+  await page.waitForLoadState("load");
+  assert.ok(image && held, "Asset faults must actually run");
+  await rest(page, "cover", true);
+  const replacement = page.locator(".slide:visible .fallback").first();
+  await replacement.waitFor();
+  assert.ok((await replacement.textContent()).trim(), "Missing image must have a labeled fallback");
+  await page.close();
+}
+
+// This independent reference page must work before a presenter is connected.
+// Open it separately in the test, never via an action on a slide.
+async function instructorReference(context) {
+  const notes = await openDemo(context);
+  await notes.goto(new URL("speaker-notes.html", url).href);
+  assert.deepEqual(await notes.locator("#scripts .stop").evaluateAll(els => els.map(el => el.id)), order);
+  assert.equal(await notes.locator("#scripts .cue").count(), order.length);
+  assert.equal(await notes.locator("#streams-reference article").count(), 5);
+  assert.equal(await notes.locator("#record-fields dt").count(), 16);
+  assert.doesNotMatch(await notes.locator("body").innerText(), /zone a\b/i);
+  const page = await openDemo(context);
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto(url);
+  for (const id of order) {
+    if (id !== "cover") await page.keyboard.press("ArrowRight");
+    await notes.locator("#" + id + '[aria-current="step"]').waitFor({state:"attached"});
+  }
+  await verifyArt(page);
+  await notes.reload();
+  await notes.locator('#defend[aria-current="step"]').waitFor({state:"attached"});
+  await page.keyboard.press("ArrowLeft");
+  await notes.locator('#record[aria-current="step"]').waitFor({state:"attached"});
+  await page.close();
+  await notes.close();
 }
 
 async function main() {
-  assert.ok(["chromium", "webkit"].includes(engine), "Expected chromium or webkit");
+  assert.ok(["chromium","webkit"].includes(engine), "Expected chromium or webkit");
   const browser = await playwright[engine].launch();
   try {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-    context.setDefaultTimeout(8000);
-    const errors = [];
-    context.on("page", page => page.on("pageerror", error => errors.push(error.message)));
-    context.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
-    context.on("response", res => { if (res.status() >= 400) errors.push(`${res.status()} ${res.url()}`); });
+    const context = await browser.newContext({ viewport: {width:1280, height:720} });
+    const touch = await browser.newContext({ hasTouch:true });
+    context.setDefaultTimeout(20000);
+    touch.setDefaultTimeout(20000);
     await walkthrough(context);
-    await viewportChecks(context);
-    assert.deepEqual(errors, [], "Browser or resource errors");
-    console.log(`${engine}: all 14 slides, notes, 5 streams, both representations, 4 boundaries, record, keyboard and 6 reduced-motion layouts passed.`);
+    await instructorReference(context);
+    await slowAssets(context);
+    await Promise.all([reducedAndTouch(touch), interruptions(context)]);
+    assert.deepEqual(errors, [], "Page, popup or resource errors");
+    console.log(engine + " passed. All 14 stops forward and back, two controls only, gate clearance, chart, routes, notes, keyboard, rapid interrupts, failed image, delayed font, reload and " + sizes.length + " reduced-motion layouts.");
   } finally {
     await browser.close();
   }

@@ -1,0 +1,215 @@
+/* Recompose rather than pan on phones and portrait tablets.
+   All 14 pages fit a 420 × 720 design space, including both comparison rows. */
+.compact header { left:22px; top:26px; font-size:11px; letter-spacing:.085em; }
+.compact .signature { margin:0 11px 0 3px; gap:3px; }
+.compact .signature i { width:14px; height:14px; border-radius:2px; }
+.compact header strong { padding-left:10px; margin-left:10px; }
+.compact h1 { left:21px; right:20px; top:70px; font-size:35px; line-height:1.09; }
+.compact h2 { font-size:23px; }
+.compact .eyebrow { font-size:14px; }
+.compact .caption { font-size:15px; }
+.compact .gate { width:8px; }
+.compact .prompt { left:23px; right:23px; bottom:30px; font-size:21px; gap:13px; }
+.compact .prompt::before { width:4px; height:2em; }
+
+.compact .cover h1 { top:88px; width:358px; font-size:58px; }
+.compact .intro { top:246px; left:23px; width:355px; }
+.compact .intro p { font-size:25px; }
+.compact .intro .eyebrow { margin-top:18px; font-size:13px; }
+.compact .bay { width:386px; left:17px; top:352px; }
+.compact .transfer { width:363px; left:28px; top:631px; font-size:17px; gap:8px; }
+.compact .transfer .hold { margin-left:0; }
+.compact .transfer .gate { height:45px; }
+.compact .agenda h1 { font-size:38px; }
+.compact .stations { display:block; top:147px; left:20px; right:20px; }
+.compact .stations li { height:108px; display:grid; align-items:center; grid-template-columns:116px 39px 1fr; gap:13px; padding:0; }
+.compact .stations .object { height:82px; }
+.compact .sequence { margin:0; position:relative; }
+.compact .sequence span { min-width:38px; height:28px; font-size:16px; border-radius:7px; }
+.compact .sequence i { position:absolute; top:42px; left:18px; height:49px; width:1.5px; }
+.compact .sequence i::after { width:7px; height:7px; top:auto; right:-4px; bottom:2px; transform:rotate(135deg); }
+.compact .stations strong { font-size:22px; }
+.compact .mini-route { width:90%; height:90%; }
+.compact .mini-route .gate { width:6px; }
+
+.compact .streams h1 { font-size:31px; }
+.compact .bench { display:block; left:20px; right:17px; top:172px; }
+.compact .bench figure { display:grid; grid-template-columns:93px 1fr; gap:15px; height:105px; align-items:center; padding:0; }
+.compact .bench figure+figure { border-top:1px solid var(--soft); }
+.compact .bench .object { height:73px; }
+.compact .bench h2 { height:auto; margin:0 0 4px; font-size:19px; }
+.compact .bench p { min-height:0; padding:0; font-size:16px; }
+.compact .bench p:last-child { margin-top:3px; }
+.compact .bench figure:not(:first-child) p:last-child::before { content:"Proposal · "; }
+.compact .row-titles { display:none; }
+
+.compact .capture { width:380px; top:186px; left:20px; }
+.compact .label { font-size:13px; padding:.22em .42em; border-radius:4px; }
+.compact .frame { border-radius:8px; }
+.compact .raw-caption { top:417px; left:22px; }
+.compact .predict { left:22px; top:484px; width:370px; font-size:23px; }
+.compact .predict .eyebrow { margin-bottom:10px; }
+.compact .predict .ask { margin-top:20px; font-size:26px; }
+
+.compact .derive { left:22px; right:22px; top:194px; height:295px; grid-template-columns:165px 46px 165px; align-items:start; }
+.compact .derive .edge-unit img { height:93px; }
+.compact .derive figcaption,.compact .derive .edge-unit figcaption { top:104px; font-size:17px; }
+.compact .local-link { margin-top:34px; font-size:25px; }
+.compact .local-link::before { width:13px; height:2px; }
+.compact .output-link { position:absolute; left:177px; top:130px; transform:rotate(90deg); }
+.compact .output { position:absolute; top:212px; left:8px; height:75px; margin:0; }
+.compact .output .event-label { font-size:32px; gap:11px; }
+.compact .output .icon.event { width:53px; height:53px; padding:9px; border-radius:12px; }
+.compact .output>span:last-child { top:66px; height:25px; left:65px; font-size:17px; }
+.compact .derive .gate { position:absolute; right:0; top:213px; height:96px; }
+.compact .local-rule { top:536px; left:22px; right:22px; font-size:16px; gap:10px; }
+.compact .local-rule>span:first-child { gap:0; max-width:183px; }
+.compact .event-footer { left:22px; right:22px; bottom:35px; display:block; font-size:20px; }
+.compact .event-footer p+p { margin-top:7px; }
+
+.compact .context { top:170px; left:22px; display:block; font-size:21px; }
+.compact .context>span+span { border:0; display:block; font-size:17px; margin-top:8px; padding:0; }
+.compact .plot { top:270px; left:22px; width:353px; --start:127px; }
+.compact .day { font-size:16px; grid-template-columns:59px 68px 1fr; height:61px; }
+.compact .day b { font-size:18px; }
+.compact .ticks { font-size:15px; }
+.compact .rail i { width:17px; height:17px; border-width:3px; }
+.compact .cluster { bottom:25px; }
+.compact .insight { left:22px; top:540px; width:374px; }
+.compact .insight strong { font-size:23px; }
+.compact .insight span { margin-top:7px; font-size:19px; }
+
+.compact .route-scene { top:158px; left:22px; right:22px; height:224px; grid-template-columns:226px 8px 1fr; grid-template-rows:126px 98px; }
+.compact .factory-pair { grid-column:1/-1; grid-template-columns:143px 126px; justify-content:center; }
+.compact .factory-pair strong { font-size:16px; }
+.compact .outbound { padding:0 14px 0 0; }
+.compact .outbound .event-label { font-size:18px; }
+.compact .track { margin:3px 0; }
+.compact .outbound>span:last-child { font-size:16px; }
+.compact .route-scene .gate { height:85px; }
+.compact .recipient { margin-left:11px; font-size:16px; }
+.compact .recipient>span+span { margin-top:5px; font-size:15px; }
+.compact .seam { top:393px; left:22px; right:22px; }
+.compact .route-question { top:472px; left:22px; right:22px; }
+.compact .route-question p { font-size:21px; }
+.compact .route-question strong { font-size:28px; }
+.compact .review { top:412px; left:20px; right:20px; }
+.compact .review-copy { position:absolute; inset:0; border:0; padding:0; }
+.compact .review-copy h2 { margin:0 0 5px; }
+.compact .review-copy .eyebrow { position:absolute; top:4px; right:0; font-size:13px; }
+.compact .review-copy p:last-child { font-size:17px; }
+.compact .tray { left:0; width:380px; top:74px; }
+.compact .specimens { left:0; top:215px; width:380px; }
+.compact .specimens>div,.compact .specimens span { font-size:16px; }
+
+.compact .checks,.compact .positions { display:block; left:20px; right:20px; top:166px; }
+.compact .checks figure,.compact .positions figure { display:grid; grid-template-columns:132px 1fr; gap:13px; align-items:center; height:136px; }
+.compact .checks img { height:96px; margin:0; }
+.compact .checks figcaption,.compact .positions figcaption { text-align:left; }
+.compact .checks p,.compact .positions p { font-size:18px; margin-top:7px; text-wrap:pretty; }
+.compact .scope,.compact .debate,.compact .handoff { left:22px; right:22px; bottom:28px; font-size:18px; padding-top:17px; }
+.compact .positions figure { height:106px; grid-template-columns:122px 1fr; }
+.compact .positions p { font-size:17px; }
+.compact .positions h2 { font-size:21px; }
+.compact .model { margin:0; }
+.compact .debate { display:block; font-size:19px; }
+.compact .debate p { margin-top:9px; }
+
+.compact .routes { inset:169px 21px auto; }
+.compact .proof h1 { font-size:31px; }
+.compact .lane { position:relative; display:grid; grid-template-columns:157px 8px 1fr; grid-template-rows:1fr auto; height:225px; padding:8px 0 15px; }
+.compact .line-terminal { display:none; }
+.compact .lane .gate { height:105px; grid-column:2; grid-row:1; }
+.compact .lane .frame { width:140px; }
+.compact .sample .event-label { width:145px; font-size:19px; }
+.compact .verdict { margin-left:12px; grid-column:3; grid-row:1; }
+.compact .verdict strong { font-size:17px; }
+.compact .verdict p { font-size:16px; margin-top:6px; }
+.compact .verdict p:only-child { font-size:20px; }
+.compact .exposure { grid-column:1/-1; grid-row:2; min-height:66px; }
+.compact .exposure h2 { font-size:19px; }
+.compact .exposure p { font-size:17px; margin-top:3px; text-wrap:balance; }
+.compact .proof .prompt { font-size:19px; }
+
+.compact .entry { inset:174px 22px auto; }
+.compact .entry .eyebrow { font-size:13px; line-height:1.35; }
+.compact .entry dl { margin-top:13px; }
+.compact .entry dl>div { display:block; padding:9px 0; }
+.compact .entry dt { font-size:18px; gap:10px; }
+.compact .entry dd { font-size:17px; margin-top:4px; line-height:1.2; }
+.compact .entry dt .icon { height:25px; width:25px; padding:4px; }
+
+.compact .defend h1 { font-size:31px; width:auto; }
+.compact .closing-art { top:174px; width:338px; left:41px; }
+.compact .challenge { top:477px; left:22px; right:22px; width:auto; font-size:22px; }
+.compact .challenge strong { margin-top:10px; }
+.compact .final-hold { top:414px; left:22px; right:22px; font-size:17px; justify-content:center; gap:15px; }
+.compact .final-hold .gate { height:35px; width:7px; }
+.compact .handoff { display:block; }
+.compact .handoff strong { font-size:18px; }
+.compact .handoff span { display:block; font-size:16px; margin-top:6px; }
+
+.compact .debate { display:flex; flex-wrap:wrap; }
+.compact .debate .gate,.compact .entry .gate { width:7px; }
+.compact .entry .gate { margin:0 .42em; }
+
+
+/* Short landscape uses the available width. Preserve the diagram scales
+   and the 14-stop path while redistributing the vertical whitespace. */
+.wide header { top:22px; font-size:17px; }
+.wide h1 { top:61px; font-size:49px; }
+.wide .cover h1 { top:105px; font-size:77px; }
+.wide .intro { top:310px; }
+.wide .intro .eyebrow { margin-top:18px; font-size:19px; }
+.wide .bay { top:25px; width:633px; right:61px; }
+.wide .transfer { top:453px; }
+.wide .agenda h1 { font-size:60px; }
+.wide .stations { top:166px; }
+.wide .stations strong { font-size:30px; }
+.wide .bench { top:139px; }
+.wide .bench .object { height:122px; }
+.wide .bench h2 { margin-top:13px; height:64px; }
+.wide .row-titles { top:199px; }
+.wide .bench p,.wide .row-titles span { font-size:22px; min-height:78px; padding-top:10px; }
+.wide .row-titles span { font-size:20px; }
+.wide .capture { top:141px; width:625px; }
+.wide .label { font-size:21px; }
+.wide .raw-caption { top:503px; font-size:21px; }
+.wide .predict { top:176px; left:761px; width:439px; }
+.wide .predict .eyebrow { font-size:20px; }
+.wide .derive { top:128px; height:207px; }
+.wide .derive figcaption,.wide .derive .edge-unit figcaption,.wide .output>span:last-child { top:calc(100% + 6px); }
+.wide .local-rule { top:398px; }
+.wide .event-footer { bottom:28px; }
+.wide .context { top:136px; }
+.wide .plot { top:205px; }
+.wide .ticks { font-size:21px; }
+.wide .insight { top:230px; }
+.wide .prompt { bottom:22px; }
+.wide .route-scene { top:115px; height:166px; }
+.wide .factory-pair { grid-template-columns:45% 39%; justify-content:center; }
+.wide .factory-pair strong,.wide .outbound>span:last-child { font-size:23px; }
+.wide .seam { top:298px; }
+.wide .route-question { top:365px; }
+.wide .review { top:307px; }
+.wide .review-copy { top:24px; }
+.wide .tray { width:533px; left:99px; }
+.wide .specimens { top:170px; left:94px; width:543px; }
+.wide .specimens span { font-size:21px; }
+.wide .checks,.wide .positions { top:138px; }
+.wide .checks img { height:141px; margin-bottom:8px; }
+.wide .checks h2 { font-size:30px; }
+.wide .checks p { margin-top:6px; }
+.wide .positions p { font-size:23px; }
+.wide .model { margin-bottom:13px; }
+.wide .scope,.wide .debate,.wide .handoff { bottom:24px; padding-top:13px; }
+.wide .routes { top:124px; }
+.wide .lane { height:172px; }
+.wide .entry { top:137px; }
+.wide .entry .eyebrow { font-size:20px; }
+.wide .entry dl { margin-top:15px; }
+.wide .entry dl>div { padding:11px 0; }
+.wide .defend h1 { top:86px; }
+.wide .closing-art { width:498px; top:57px; right:85px; }
+.wide .challenge { top:286px; }
+.wide .final-hold { top:401px; }

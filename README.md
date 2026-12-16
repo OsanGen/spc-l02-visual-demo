@@ -1,49 +1,52 @@
 # What Leaves the Factory?
 
-[Open the 14-slide demo](https://osangen.github.io/spc-l02-visual-demo/)
+[Open the Class 2 visualization](https://osangen.github.io/spc-l02-visual-demo/)
 
-An interactive Lesson 2 case for Industrial AI Governance. Meridian is a fictional factory. Follow one camera record from capture to a proposed boundary. All data, paths and motion are illustrative. The demo never transfers a camera record.
+A fictional factory needs to know whether someone is in Zone B. The class follows one camera record and decides what evidence would justify moving a smaller record. No camera, external service or real worker data is involved.
 
-## Present the lesson
+## Present the case
 
-Use the standalone walkthrough after Slide 15. Select **Next** or press **→** to reveal a slide. Each animation stops for discussion. **Previous** or **←** returns to the fully revealed page. When the comparison control has focus, the arrows change the selected item. Use **Tab** to move out of the control. The demo follows the device’s reduced-motion setting. Narrow screens stack the illustration below the question.
+Use **Previous** and **Next**. One press moves one slide. There are 14 slides and 13 forward presses, including in portrait and short landscape layouts.
 
-| Slide | What to explore |
+- Right and Page Down advance. Left and Page Up go back. Enter and Space activate the focused button.
+- Going back shows the finished slide immediately. Pressing Next during a transition moves straight to the next finished slide. Nothing advances on a timer.
+- Students discuss the questions aloud. The presentation stores no student choice, and the last slide stays on screen until the presenter leaves it. The class continues at Slide 16 in the separate class deck.
+- Reloading starts at the cover. System reduced motion skips all entrances.
+
+## Instructor reference
+
+The optional [instructor notes](speaker-notes.html) contain the full scripts, all five data streams, four boundary categories and 16 fields of the worked camera record. They can be read or printed independently. A reader opened separately in the same browser profile on the same site follows the current slide through BroadcastChannel when available. For synchronized use, keep one presentation running. The demo never opens a second window.
+
+| Slides | What to look for |
 | --- | --- |
-| 1 · What Leaves the Factory? | Introduce the fictional inspection machine and the decision the group will make. |
-| 2 · Follow the record | Preview the five chapters. |
-| 3 · Five streams. One factory. | Compare the information needed for quality inspection and worker awareness. Select any of the five labels for its exposure question. |
-| 4 · What does the camera see? | Ask what the raw footage could reveal beyond a person’s presence. |
-| 5 · What if we kept only an event? | Watch the camera record become a proposed occupancy signal. Its accuracy remains unverified. |
-| 6 · What can we still infer? | Compare three illustrative times in Zone A. Which details could reveal a pattern? |
-| 7 · Where does the record go? | Identify the local processing boundary and the unresolved destination. |
-| 8 · Could other copies exist? | Follow the dashed lines to logs, support copies and backups. Their existence and locations are unknown. |
-| 9 · Who can access it? | Ask who has access, how long each copy persists and how deletion can be verified. |
-| 10 · Could we send less? | Switch between **Raw video** and **Candidate event**. The original stays local in the proposed event route. Changing the item clears the previous boundary. |
-| 11 · Is less data enough? | Discuss task fit, recipient and controls. The scenario prohibits continuous raw worker-facing video sent to a general external service. The proposed recipient remains unknown. |
-| 12 · Where should it stay? | Select **Edge-only**, **Controlled cloud**, **Restricted** or **Prohibited**. Select the same choice again to clear it. No proposal authorizes a transfer. |
-| 13 · What evidence is missing? | Review the five groups in the triage matrix. **View full record** expands all 16 fields for the selected item and proposal. |
-| 14 · Defend your decision. | State the decision, risk, safeguard and evidence. Return to Slide 16 in the main deck before the group activity. |
+| 01–03 | Establish the purpose, compare the five possible sources, and ask what to keep. |
+| 04–05 | The frame stays local. A proposed event removes the picture. Suitability is unverified. |
+| 06 | Three illustrative times on the same scale can suggest a routine without establishing identity. |
+| 07–09 | The gate stays closed. Check possible logs, support copies and backups for access, retention and deletion. |
+| 10–11 | Compare the two proposals. The named external use of continuous worker video is prohibited in this case. The event is held pending evidence. |
+| 12–14 | Consider the four positions, identify the missing owner and ask the vendor for proof. The category remains open. |
 
-Use **Escape** or the close button to dismiss an inspection or full record. Choices persist while navigating the demo. Refresh to start over.
+## Preview and test
 
-## Presenter notes
-
-Select **Speaker notes** to open the reading tab. Move it to a second window when presenting. The script follows each slide, open stream, reveal on Slide 8, proposed item, boundary and full record. Close a panel to return to the main script. Use the text size buttons to adjust the reader. Refreshing the reader reconnects it. After refreshing the demo, open **Speaker notes** again to start a new session.
-
-## Local preview and checks
-
-Serve this directory with Python 3 and open [the local demo](http://127.0.0.1:8014/).
+Serve the repository root using HTTP. There is no build step.
 
 ```sh
 python3 -m http.server 8014 --bind 127.0.0.1
 ```
 
-The app uses static files with no build step. The browser checks require Node, Playwright and its Chromium and WebKit binaries. From a separate terminal with Playwright available to Node, run the following commands. You can substitute the live URL to verify a deployment.
+Run the browser harness with Node.js and Playwright available to Node, with Chromium and WebKit installed. Either command also accepts a deployed URL.
 
 ```sh
 node qa/verify.cjs http://127.0.0.1:8014/ chromium
 node qa/verify.cjs http://127.0.0.1:8014/ webkit
 ```
 
-[Slide catalog and scripts](scene-data.js) · [Teaching illustrations and copy](stages.js) · [Cover, agenda and controls](index.html) · [Layout and motion](styles.css) · [Navigation and choices](app.js) · [Notes reader](speaker-notes.js)
+The harness checks navigation, the two-control limit, teaching content, marker positions, gate clearance in motion, matched layouts, input interruptions, reduced motion, touch, resizing, delayed fonts, an unavailable image, reloads and note synchronization. Review the actual imagery and motion as well, particularly the camera change at 04, the gate at 07–08 and the two aligned routes at 10–11.
+
+## Maintain the presentation
+
+- `scene-data.js` defines the ordered slides, spoken scripts and reference material.
+- `stages.js` provides the complete resting scene for each ID. `app.js` owns the index, focus, input and sizing. `motion.js` only stages forward entrances.
+- `styles.css` and `compact.css` define the presentation. The reader has its own markup, script and styles.
+- All runtime art and fonts ship locally. See [artwork sources](ARTWORK.md) and the OFL licenses in `fonts/`. Maintain the original image proportions and update the registered overlays when replacing artwork.
+- Keep the version query on imports and styles consistent across the demo and the reader. The site publishes from the root of the main branch.
